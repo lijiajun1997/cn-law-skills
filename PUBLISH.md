@@ -16,11 +16,11 @@
 
 ### 1. 替换占位符（已完成）
 
-仓库里的 `OWNER` 已替换为 `realguan`。若要换成别的账号：
+仓库里的 `OWNER` 已替换为 `lijiajun1997`。若要换成别的账号：
 
 ```bash
 grep -rn "OWNER" --include="*.json" --include="*.md" --include="*.py" --include="*.mjs" .
-sed -i "s/realguan/<你的用户名>/g" package.json README.md README.zh.md docs/DETAIL.md
+sed -i "s/lijiajun1997/<你的用户名>/g" package.json README.md README.zh.md docs/DETAIL.md
 ```
 
 ### 2. 建仓库
@@ -32,7 +32,7 @@ sed -i "s/realguan/<你的用户名>/g" package.json README.md README.zh.md docs
 然后：
 
 ```bash
-git remote add origin https://github.com/realguan/cn-law-skills.git
+git remote add origin https://github.com/lijiajun1997/cn-law-skills.git
 git push -u origin main
 ```
 
@@ -94,7 +94,7 @@ npm install -g cn-law-skills    # 试装
 
 ## 插件市场条目
 
-市场索引在 `realguan/dsh-plugin-market` 仓库，格式见该仓库的构建脚本。
+市场索引在 `lijiajun1997/dsh-plugin-market` 仓库，格式见该仓库的构建脚本。
 生成一条：
 
 ```bash
@@ -127,7 +127,7 @@ python tools/build-market-entry.py --owner <你的用户名> --output /tmp/entry
 }
 ```
 
-市场索引**不是**在本仓库发布 —— 需要给 `realguan/dsh-plugin-market` 提 PR，
+市场索引**不是**在本仓库发布 —— 需要给 `lijiajun1997/dsh-plugin-market` 提 PR，
 或按该仓库的收录流程走。
 
 ---

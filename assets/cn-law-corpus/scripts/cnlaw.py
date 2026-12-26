@@ -179,7 +179,7 @@ def cmd_seed(args) -> int:
             "三条替代路径，任选其一：\n"
             "\n"
             "① 从 GitHub 仓库安装（推荐，含完整语料）：\n"
-            "     git clone https://github.com/realguan/cn-law-skills\n"
+            "     git clone https://github.com/lijiajun1997/cn-law-skills\n"
             "     dsh plugin install ./cn-law-skills\n"
             "\n"
             "② 从公开镜像导入（需联网）：\n"
