@@ -22,7 +22,7 @@ whenToUse: >
 |---|---|
 | **接自** | 案由与事实材料（卷宗）；必要时先经 `cn-law-research` |
 | **接什么** | 我方地位 ＋ 程序阶段 ＋ 事实与证据材料 |
-| **交给** | `cn-law-calc`（算金额、算期限）＋ `cn-law-drafting`（出起诉状/答辩状/代理词） |
+| **交给** | `cn-law-evidence`（把材料整理成可提交的证据体系）＋ `cn-law-calc`（算金额、算期限）＋ `cn-law-drafting`（出起诉状/答辩状/代理词） |
 | **交什么** | 程序审查结论 ＋ **要件-证据-缺口表** ＋ 诉讼请求方案 |
 
 > 程序不过关就先说程序，别急着拆要件。
@@ -97,6 +97,15 @@ whenToUse: >
 
 用 `references/evidence-completeness-matrix.md`：要件 → 待证事实 → 证据 → 缺口。
 **未处置缺口 > 0 时不得宣称举证完成。**
+
+> **材料杂乱、要编清单、要算缺口、要写质证意见 → 转 `cn-law-evidence`。**
+> 它负责清点解析、OCR、定性分类、编号排版、生成清单与目录；
+> 本 skill 负责要件与请求权基础。两边的结论不重复定，一处定一处用。
+
+配套参考：
+- 证据定性、证明力分档、风险标注（R-A/R-B/R-C）→ `references/evidence-taxonomy.md`
+- 证据清单与目录格式、证据册装订、质证意见格式 → `references/evidence-deliverables.md`
+- 电子数据取证与质证专项 → `references/evidence-electronic.md`
 
 ## 第六步：期限计算
 

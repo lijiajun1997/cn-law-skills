@@ -20,7 +20,7 @@ whenToUse: >
 
 # cn-law-practice —— 中国律师实务技能套件
 
-> 5 个场景 + 1 个共享内核。零外部数据库依赖，全部离线可用。
+> 6 个场景 + 1 个共享内核。零外部数据库依赖，全部离线可用。
 
 ## 先做分流
 
@@ -31,6 +31,7 @@ whenToUse: >
 | 查法条、找裁判规则、做法律研究、出检索报告 | **法律检索与研究** | `skills/cn-law-research/SKILL.md` |
 | 写起诉状、答辩状、法律意见书、代理词 | **法律文书写作** | `skills/cn-law-drafting/SKILL.md` |
 | 算加班费、利息、补偿金、违约金、时效、量刑 | **实务计算与硬规则** | `skills/cn-law-calc/SKILL.md` |
+| 整理证据材料、编证据清单与证据目录、算举证缺口、写质证意见 | **证据整理与举证** | `skills/cn-law-evidence/SKILL.md` |
 | 拿不准归哪类 / 需要通用纪律 | **共享内核** | `skills/cn-law-core/SKILL.md` |
 
 分流原则：**先定性，再加载**。不要一上来就把所有 reference 读进来。
@@ -44,21 +45,24 @@ whenToUse: >
                     └───────────────┬───────────────────────────┘
                                     │
   案由 / 问题 ──→ research ──┬──→ contract ──┐
-                    找依据   │   审合同      │
-                             └──→ litigation ─┼──→ drafting ──→ gate ──→ 交付
-                                  办案件       │      写文书        交付前门禁
-                                             │        ↑
-                                  calc ────────┘    金额 / 期限回填
-                                算金额、算期限
+                     找依据   │   审合同      │
+                              └──→ litigation ─┼──→ drafting ──→ gate ──→ 交付
+                                   办案件       │      写文书        交付前门禁
+                                   │            │        ↑
+                            evidence ─┘        │    证据清单/目录/质证意见
+                             整理证据           │    金额 / 期限回填
+                                   calc ────────┘
+                                 算金额、算期限
 ```
 
 | 场景 | 接自 | 交给 | 产出 |
 |---|---|---|---|
 | `research` | 任务分配 | contract / litigation | 已核验的条号清单 + 检索/研究报告 |
 | `contract` | research 或合同文本 | drafting | 问题清单 + 风险评级 + 修订建议 |
-| `litigation` | 案由 + 事实材料 | calc / drafting | 程序结论 + 要件-证据-缺口表 |
+| `litigation` | 案由 + 事实材料 | calc / evidence / drafting | 程序结论 + 要件-证据-缺口表 |
+| `evidence` | litigation 的要件清单 + 资料包 | drafting / calc / research | 证据清单 + 证据目录 + 缺口表 + 补强建议 |
 | `calc` | litigation / contract | drafting / litigation | 数值 + 口径 + 敏感性提示 |
-| `drafting` | 上述四项的结论 | 门禁 → 复核 → 客户 | 文书成稿 + 依据清单 |
+| `drafting` | 上述五项的结论 | 门禁 → 复核 → 客户 | 文书成稿 + 依据清单 |
 | `core` | 无（随时可调） | 全部 | 通用红线（不出交付物） |
 
 **三条协作铁律**
@@ -89,7 +93,7 @@ whenToUse: >
 |---|---|---|
 | 接案前的法律尽调（管辖、争议解决、能否风险代理） | `research` + `litigation` | 标的额、可执行性、管辖与执行路径 |
 | 派工与分工 | — | 属律所管理，本套件不管 |
-| 亲自办案 | `contract` / `litigation` / `research` / `drafting` / `calc` | 五个场景 |
+| 亲自办案 | `contract` / `litigation` / `research` / `drafting` / `calc` / `evidence` | 六个场景 |
 | 审下属成果 | `partner-review-checklist.md` + `practice_tools.py gate` | 质控清单 ＋ 机器门禁 |
 | 期限统筹 | `matter-deadline-ledger.md` + `practice_tools.py ledger` | 在办案件期限台账 |
 | 向客户汇报 | `drafting`（法律意见书）／ `client-brief.md`（风险简报） | 两种交付形态 |

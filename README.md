@@ -26,6 +26,7 @@
 | `cn-law-research` | 法律检索与研究：检索命题、检索充分性、研究报告 |
 | `cn-law-drafting` | 法律文书写作：六态填充契约、排版闸门、交付门禁 |
 | `cn-law-calc` | 实务计算与硬规则：利息、加班费、违约金、时效、期限台账 |
+| `cn-law-evidence` | 证据整理与举证：资料包解析与 OCR、证据定性与分类、要件-证据-缺口、证据清单/目录/证据册、质证意见、分层交付 |
 | `cn-law-international` | 域外法资源索引：各法域官方源与可用项目 |
 
 知识层：60 份参考文件（要件树、条款库、期限表、口径表、30 个案由的裁判规则卡）
@@ -83,6 +84,13 @@ practice_tools.py gate --file 交付物.md      # 交付前门禁
 practice_tools.py deadline --from 2026-01-01 --days 15 --skip-holidays
 practice_tools.py ledger --file 台账.csv      # 在办案件期限台账
 doc_format_checks.py --mode docx 出稿.docx    # 文书排版校验
+
+evidence_tools.py inventory --root 资料包 --out 工作区   # 清点→解析→摘要→标签→分类→索引
+evidence_tools.py ocr-inbox  --index 索引.json --ocr ocr.json   # 回填 OCR 结果
+evidence_tools.py classify  --index 索引.json   # 定性：证据种类/原件要求/风险等级
+evidence_tools.py map       --index 索引.json --elements 要件表.csv   # 要件-证据-缺口
+evidence_tools.py build     --index 索引.json --out 成果   # 三层产出：提交法院/交付客户/内部工作底稿
+evidence_tools.py check     --index 索引.json --manifest 成果/提交法院/证据清单.csv
 ```
 
 ---

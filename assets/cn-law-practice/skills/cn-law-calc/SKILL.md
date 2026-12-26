@@ -19,7 +19,7 @@ whenToUse: >
 
 | 方向 | 内容 |
 |---|---|
-| **接自** | `cn-law-litigation` / `cn-law-contract`（已确定计算对象与关键参数） |
+| **接自** | `cn-law-evidence`（金额类证据已定位）＋ `cn-law-litigation` / `cn-law-contract`（已确定计算对象与关键参数） |
 | **接什么** | 计算事项 ＋ 关键参数（本金 / 利率 / 起止日 / 口径 / 是否含节假日） |
 | **交给** | `cn-law-drafting`（回填金额）＋ `cn-law-litigation`（时效剩余天数） |
 | **交什么** | 计算结果 ＋ **口径说明** ＋ 敏感性提示（哪些参数变一个值结论就翻） |

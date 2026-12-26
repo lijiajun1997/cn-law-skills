@@ -20,7 +20,7 @@ whenToUse: >
 |---|---|
 | **接自** | 无前置 —— 任何场景都可调用 |
 | **接什么** | 纪律、证据分级与来源层级、推理方法、期间通则、排版规范、写作口味 |
-| **交给** | 全部场景 skill（`contract` / `litigation` / `research` / `drafting` / `calc`） |
+| **交给** | 全部场景 skill（`contract` / `litigation` / `research` / `drafting` / `calc` / `evidence`） |
 | **交什么** | 通用红线与判断纪律。**本 skill 不产出交付物**，只约束做法 |
 
 > core 是**横向**的：场景 skill 已经写明的流程不要重复读本文件，

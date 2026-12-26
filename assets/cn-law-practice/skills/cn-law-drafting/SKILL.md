@@ -19,7 +19,7 @@ whenToUse: >
 
 | 方向 | 内容 |
 |---|---|
-| **接自** | `cn-law-research` / `cn-law-contract` / `cn-law-litigation` / `cn-law-calc` 的结论 |
+| **接自** | `cn-law-evidence`（证据清单与目录已定）＋ `cn-law-research` / `cn-law-contract` / `cn-law-litigation` / `cn-law-calc` 的结论 |
 | **接什么** | 文种 ＋ 立场 ＋ 已确认的结论、金额、依据 |
 | **交给** | 交付前门禁（`scripts/practice_tools.py gate`）→ 合伙人复核 → 客户 |
 | **交什么** | 文书成稿 ＋ 依据清单 ＋ 未决事项说明 |
