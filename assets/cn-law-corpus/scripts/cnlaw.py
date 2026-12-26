@@ -167,10 +167,34 @@ def cmd_seed(args) -> int:
     seed 数据放在 <skill>/data/seed/ 下：
       seed/thuboran_laws.db      MIT 语料库（法律 + 宪法 + 立法解释 + 修正案）
       seed/whthomas_md/          MIT Markdown 镜像（行政法规 / 司法解释 / 部门规章）
+
+    **seed 不随 npm 包分发**（55.7 MB），只有从 GitHub 仓库安装才有。
+    缺 seed 时给出可执行的替代路径，而不是一句"找不到"。
     """
     seed_dir = os.path.join(os.path.dirname(HERE), "data", "seed")
     if not os.path.isdir(seed_dir):
-        raise SystemExit(f"找不到 seed 目录: {seed_dir}")
+        print(
+            "本安装包不含随包 seed 语料（npm 包为控制体积不携带 55.7 MB 语料）。\n"
+            "\n"
+            "三条替代路径，任选其一：\n"
+            "\n"
+            "① 从 GitHub 仓库安装（推荐，含完整语料）：\n"
+            "     git clone https://github.com/OWNER/cn-law-skills\n"
+            "     dsh plugin install ./cn-law-skills\n"
+            "\n"
+            "② 从公开镜像导入（需联网）：\n"
+            "     python scripts/cnlaw.py import --source thuboran-china-law-mcp \\\n"
+            "         --from ./thuboran_laws.db\n"
+            "     python scripts/cnlaw.py import --source whthomas-china-laws \\\n"
+            "         --from ./whthomas_md\n"
+            "\n"
+            "③ 人工从国家法律法规数据库下载后导入：\n"
+            "     python scripts/cnlaw.py import --source flk --from <下载目录>\n"
+            "\n"
+            "详见 references/acquisition.md。",
+            file=sys.stderr,
+        )
+        return 2
     conn = _conn(args)
     total = {"docs": 0, "arts": 0}
 

@@ -38,10 +38,15 @@ whenToUse: >
 # 1) 初始化数据库
 python scripts/cnlaw.py init
 
-# 2) 用随包 seed 数据建库（开箱即用）
+# 2) 建库
+#    从 GitHub 仓库安装 → 随包 seed 已在，开箱即用：
 python scripts/cnlaw.py seed
 
-# 3) 查看数据源（每个源都标注了 robots 策略与许可状态）
+#    从 npm 安装 → 包内不含 55.7 MB seed，改从公开镜像导入：
+#    python scripts/cnlaw.py import --source thuboran-china-law-mcp --from ./thuboran_laws.db
+#    python scripts/cnlaw.py import --source whthomas-china-laws --from ./whthomas_md
+
+# 3) 查看数据源（每个源都标注了 robots 策略与获取方式）
 python scripts/cnlaw.py sources
 
 # 4) 检索
@@ -52,6 +57,11 @@ python scripts/cnlaw.py valid 民法典 第585条 --date 2026-12-26
 # 5) 核验一段法律分析里的引用
 python scripts/cnlaw.py verify --text answer.md --as-of 2026-12-26
 ```
+
+> **语料来源取决于安装方式**：从 GitHub 仓库安装时随包带
+> 2,220 部法规 / 75,444 条条文，`cnlaw seed` 即可建库；
+> npm 包为控制体积不携带语料（55.7 MB），需按上面的镜像导入路径获取。
+> `cnlaw seed` 在缺 seed 时会打印这三条替代路径。
 
 ### 扩充语料（可选）
 
@@ -70,10 +80,14 @@ python scripts/cnlaw.py import --source lexifina-china-law --from ./china-law
 
 ## 数据来源与合规（重要）
 
-**随包附带一份可直接用的语料库**：2,220 部法规 / 75,444 条条文，
+**语料构成**：2,220 部法规 / 75,444 条条文，
 覆盖宪法、法律、法律解释、修正案、行政法规、司法解释、部门规章，
 含现行有效 / 已废止 / 已被修改 / 尚未生效的状态标注。
-执行 `cnlaw seed` 即可建库，开箱即用。
+
+| 安装方式 | 语料 | 建库 |
+|---|---|---|
+| 从 GitHub 仓库安装 | 随包附带（`data/seed/`，55.7 MB） | `cnlaw seed` 一步完成 |
+| 从 npm 安装 | 不携带（控制包体积） | 按 `references/acquisition.md` 从公开镜像导入 |
 
 ### 为什么数据可以随包分发
 
