@@ -15,8 +15,6 @@ permissions:
 jobs:
   npm:
     name: 发布到 npm
-    # 只在仓库配了 NPM_TOKEN 时发布；没配就跳过，不阻塞 GitHub Release
-    if: ${{ secrets.NPM_TOKEN != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -26,9 +24,17 @@ jobs:
         with:
           node-version: '22'
           registry-url: 'https://registry.npmjs.org'
-      - run: npm ci --ignore-scripts || npm install --ignore-scripts
+      - run: npm install --ignore-scripts
       - run: node tools/verify-bundle.mjs
-      - run: npm publish --access public
+      # 没配 NPM_TOKEN 就跳过 —— 注意：secrets 上下文在 job 级 if 里不可用，
+      # 放在 step 里用 env 判断，否则整个工作流会编译失败。
+      - name: 发布到 npm
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::notice::未配置 NPM_TOKEN，跳过 npm 发布（GitHub Release 不受影响）"
+            exit 0
+          fi
+          npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
@@ -37,25 +43,42 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm ci --ignore-scripts || npm install --ignore-scripts
+      - run: npm install --ignore-scripts
       - run: npm pack
       - name: 生成发布说明
         run: |
-          TAG=${{ github.event.inputs.tag || github.ref_name }}
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
           {
-            echo "## cn-law-skills $TAG"
+            echo "## cn-law-skills ${TAG}"
             echo
             echo "中国大陆法与域外法 AI 技能包 —— 随包附带 2,220 部法规 / 75,444 条法条语料。"
             echo
             echo "### 安装"
             echo '```bash'
-            echo "dsh plugin install cn-law-skills"
+            echo "git clone https://github.com/lijiajun1997/cn-law-skills.git"
+            echo "dsh plugin install ./cn-law-skills"
             echo '```'
             echo
-            echo "或从本仓库目录安装：**Plugins → Add plugin**。"
+            echo "或 **Plugins → Add plugin** → 选仓库目录。"
+            echo
+            echo "### 包含的技能"
+            echo
+            echo "| 技能 | 做什么 |"
+            echo "|---|---|"
+            echo "| \`cn-law-corpus\` | 法条本地检索、原文调取、现行有效判定、引用核验（防幻觉） |"
+            echo "| \`cn-law-practice\` | 实务套件入口：场景路由、协作地图、通用红线 |"
+            echo "| \`cn-law-core\` | 共享内核：证据分级、推理方法、期间通则、排版规范 |"
+            echo "| \`cn-law-contract\` | 合同审查与起草：7 步工作流、8 维评分标尺、修订路由 |"
+            echo "| \`cn-law-litigation\` | 民事诉讼办案：程序审查、请求权要件、举证、期限 |"
+            echo "| \`cn-law-research\` | 法律检索与研究：检索命题、充分性判定、报告组织 |"
+            echo "| \`cn-law-drafting\` | 法律文书写作：六态填充契约、排版闸门、交付门禁 |"
+            echo "| \`cn-law-calc\` | 实务计算与硬规则：利息、加班费、违约金、时效、期限台账 |"
+            echo "| \`cn-law-international\` | 域外法资源索引 |"
             echo
             echo "### 语料"
             echo
@@ -68,3 +91,4 @@ jobs:
           name: ${{ github.event.inputs.tag || github.ref_name }}
           body_path: release-notes.md
           files: '*.tgz'
+          fail_on_unmatched_files: false
