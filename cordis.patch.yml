@@ -1,0 +1,10 @@
+# DSH bundle patch —— 注册本包的技能 provider。
+#
+# 本包是**纯技能包**：不提供工具、不提供 UI、不需要配置、不联网。
+# 唯一动作是向会话的 skill registry 注册一个 provider，
+# 由它列出并加载 assets/registry.json 声明的 9 个技能。
+- insert:
+    - id: cn-law-skills
+      name: cn-law-skills
+      inject: [skills]
+      config: {}

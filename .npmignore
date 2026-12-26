@@ -1,0 +1,11 @@
+# npm 发布时排除随包语料（55.7 MB / 2653 个文件）
+# npm 包只带代码与技能内容；语料通过 GitHub 仓库或 cnlaw import 获取。
+assets/cn-law-corpus/data/seed/**
+assets/cn-law-corpus/data/corpus.db*
+
+# 开发期工具（不进包）
+tools/**
+DESIGN.md
+PROVENANCE-practice.md
+PROVENANCE-international.md
+.github/

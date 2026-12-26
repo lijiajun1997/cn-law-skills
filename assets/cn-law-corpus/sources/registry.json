@@ -1,0 +1,149 @@
+{
+ "_comment": "源注册表 —— 每个数据源的合规策略与获取方式。robots_policy 实测于 2026-12-26。import 时按此表校验；robots_policy=blocked 的源禁止自动抓取，只接受人工下载后导入。",
+ "_policy": {
+ "allow": "robots.txt 允许自动化访问 —— 可写带限速的抓取适配器",
+ "human-download": "禁止自动化 —— 只接受用户在官方页面人工下载后导入本地",
+ "mirror": "公开镜像再分发（内容通常为公开领域法条）—— 可作为导入来源",
+ "blocked": "robots.txt 明确禁止 —— 禁止自动访问",
+ "unknown": "未确认 —— 保守按 human-download 处理"
+ },
+ "sources": [
+ {
+ "source_id": "flk",
+ "name": "国家法律法规数据库（全国人大常委会办公厅）",
+ "homepage": "https://flk.npc.gov.cn/",
+ "robots_policy": "blocked",
+ "robots_note": "robots.txt 明确写「禁止使用任何自动化工具、脚本、爬虫程序采集或复制网站数据」且 Disallow: /",
+ "license_note": "法条正文依《著作权法》第五条不适用著作权（公开领域）；官方批量下载页另有使用条款",
+ "access_method": "human-download",
+ "coverage": "宪法、法律、行政法规、司法解释、地方性法规、地方政府规章、部门规章、法律解释、修改废止决定",
+ "priority": 10,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "lawtext-vol1",
+ "name": "lawtext 中国法律法规数据库全国卷（公开镜像）",
+ "robots_policy": "mirror",
+ "robots_note": "GitHub 仓库，无 robots 限制；内容为 flk 公开领域文本的 docx 再分发",
+ "license_note": "仓库无 LICENSE 文件（保留所有权利）；所含法条文本本身为公开领域。本套件只导入文本，不打包镜像",
+ "access_method": "mirror-clone",
+ "coverage": "全国卷：宪法、法律、行政法规、司法解释、部门规章",
+ "priority": 20,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "lawtext-vol2",
+ "name": "lawtext 中国法律法规数据库地方卷（公开镜像）",
+ "robots_policy": "mirror",
+ "robots_note": "GitHub 仓库，无 robots 限制",
+ "license_note": "仓库无 LICENSE 文件；所含法条文本本身为公开领域",
+ "access_method": "mirror-clone",
+ "coverage": "地方卷：地方性法规、地方政府规章",
+ "priority": 20,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "legal-data-docx",
+ "name": "lawtext 定期备份（全国法律+地方法规）",
+ "robots_policy": "mirror",
+ "robots_note": "GitHub 仓库，无 robots 限制",
+ "license_note": "仓库无 LICENSE 文件；所含法条文本本身为公开领域",
+ "access_method": "mirror-clone",
+ "coverage": "全国 + 地方合并备份",
+ "priority": 25,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "gov-cn",
+ "name": "中国政府网（国务院政策文件库 / 国家规章库）",
+ "homepage": "https://www.gov.cn/",
+ "robots_policy": "allow",
+ "robots_note": "robots.txt 为 Allow: / 加少量 Disallow 路径",
+ "license_note": "国务院公开发布的行政法规与规章，公开领域",
+ "access_method": "api",
+ "coverage": "行政法规、国务院文件、部门规章索引",
+ "priority": 30,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "moj",
+ "name": "中华人民共和国司法部（国家行政法规库）",
+ "homepage": "https://xzfg.moj.gov.cn/",
+ "robots_policy": "unknown",
+ "robots_note": "/robots.txt 返回 404，无 robots 限制；按保守策略处理",
+ "license_note": "行政法规原文，公开领域",
+ "access_method": "manual-export",
+ "coverage": "行政法规",
+ "priority": 30,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "court",
+ "name": "最高人民法院",
+ "homepage": "https://www.court.gov.cn/",
+ "robots_policy": "unknown",
+ "robots_note": "/robots.txt 返回 HTML 页面而非 robots 规则；按保守策略处理，不批量抓取",
+ "license_note": "司法解释、指导性案例、公报案例原文，公开领域",
+ "access_method": "manual-export",
+ "coverage": "司法解释、指导性案例、公报案例",
+ "priority": 30,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "thuboran-china-law-mcp",
+ "name": "THUboran/china-law-mcp 语料库",
+ "robots_policy": "mirror",
+ "robots_note": "GitHub 仓库；语料库 data/laws.db 直接随仓库分发",
+ "license_note": "仓库 MIT License（Copyright (c) 2026 thu-lawyer，无数据除外条款）；所含法条正文依《著作权法》第五条属公开领域",
+ "access_method": "mirror-clone",
+ "coverage": "法律 330 + 立法解释 25 + 修正案 12 + 宪法 7 + 修改决定 4，含现行/已废止/已被修改/历史版本状态与章节结构",
+ "priority": 5,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "whthomas-china-laws",
+ "name": "whthomas/china-laws 全量 Markdown 镜像",
+ "robots_policy": "mirror",
+ "robots_note": "GitHub 仓库；每部法规一个 Markdown + YAML frontmatter",
+ "license_note": "仓库 MIT License（Copyright (c) 2026 whthomas）；所含法条正文依《著作权法》第五条属公开领域",
+ "access_method": "mirror-clone",
+ "coverage": "宪法/法律/行政法规/司法解释/地方性法规/部门规章，含时效性状态",
+ "priority": 8,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "tlgzs-china-law-search",
+ "name": "tlgzs/china-law-search 离线 SQLite 库",
+ "robots_policy": "mirror",
+ "robots_note": "GitHub 仓库；SQLite 数据包在 Releases（约 1.3GB）",
+ "license_note": "仓库 MIT License（Copyright (c) 2026 tlgzs）；所含法条正文属公开领域",
+ "access_method": "mirror-clone",
+ "coverage": "全量法规 + 条文 + 版本/废止链（repeal_date / replaced_by / superseded_by）",
+ "priority": 6,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "lexifina-china-law",
+ "name": "lexifina/china-law —— 法条做成 git 历史（可查任意日期版本）",
+ "robots_policy": "mirror",
+ "robots_note": "GitHub 仓库；目录即法规，文件即条文，一版一 commit",
+ "license_note": "Lexifina 自有工作 CC0 1.0 + 逐源条款（见其 LICENSE，列明各来源授权与取得日期）；所含法条正文属公开领域",
+ "access_method": "mirror-clone",
+ "coverage": "国家法 + 司法解释 + 行政法规 + 地方 + 党内法规，含逐条版本链",
+ "priority": 4,
+ "checked_at": "2026-12-26"
+ },
+ {
+ "source_id": "local",
+ "name": "用户自备（手工整理 / 内部资料）",
+ "homepage": null,
+ "robots_policy": "unknown",
+ "robots_note": "不适用",
+ "license_note": "由用户自行确认权利状况；导入时必须填写 license_note",
+ "access_method": "manual-export",
+ "coverage": "由用户指定",
+ "priority": 90,
+ "checked_at": "2026-12-26"
+ }
+ ]
+}

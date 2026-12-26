@@ -1,0 +1,42 @@
+{
+  "name": "cn-law-practice",
+  "version": "0.2.0",
+  "description": "中国大陆律师实务技能套件（5 场景 + 共享内核，离线、零外部数据库依赖）",
+  "license": "MIT",
+  "usage": "personal-offline",
+  "bundles_data": true,
+  "requires": {
+    "python": ">=3.9",
+    "optional": [
+      "python-docx"
+    ]
+  },
+  "depends_on": [
+    "cn-law-corpus"
+  ],
+  "scenes": [
+    "cn-law-core",
+    "cn-law-contract",
+    "cn-law-litigation",
+    "cn-law-research",
+    "cn-law-drafting",
+    "cn-law-calc"
+  ],
+  "commands": {
+    "gate": "python scripts/practice_tools.py gate --file <交付物>",
+    "deadline": "python scripts/practice_tools.py deadline --from <date> --days <n>",
+    "interest": "python scripts/practice_tools.py interest --principal <n> --rate <r> --from <date> --to <date>",
+    "format-check": "python scripts/practice_tools.py format-check --file <docx>",
+    "doc-format": "python scripts/doc_format_checks.py --mode docx <docx> | --mode markdown <md>",
+    "citation-guard": "python scripts/practice_tools.py citation-guard --text <file> --as-of <date>",
+    "element-check": "python scripts/practice_tools.py element-check --elements <json>",
+    "ledger": "python scripts/practice_tools.py ledger --file <台账.csv>"
+  },
+  "reference_files": {
+    "count": 60,
+    "case_types": 30,
+    "csv_tables": 7,
+    "index": "references/quality-grading.md"
+  },
+  "license_note": "MIT"
+}

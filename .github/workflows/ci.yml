@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: 校验
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 语法检查（Python）
+        run: |
+          python - <<'PY'
+          import ast, pathlib, sys
+          bad = 0
+          for p in pathlib.Path(".").rglob("*.py"):
+              if "node_modules" in p.parts:
+                  continue
+              try:
+                  ast.parse(p.read_text(encoding="utf-8-sig"))
+              except SyntaxError as e:
+                  print(f"  ✗ {p}: {e}")
+                  bad += 1
+          print("语法错误:", bad)
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: 语法检查（JavaScript）
+        run: node --check index.js
+
+      - name: bundle 自检
+        run: node tools/verify-bundle.mjs
+
+      - name: 技能清单与 SKILL.md 同步
+        run: python tools/build-registry.py --check
+
+      - name: 质量自检
+        run: python tools/audit.py .
+
+      - name: 技能协作性
+        run: python tools/tests/test_skill_links.py
+
+      - name: 知识层结构
+        run: python tools/tests/test_content_parity.py
+
+      - name: 条号归一化单测
+        run: python assets/cn-law-corpus/tests/test_normalize.py
+
+  package:
+    name: 打包
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm pack --dry-run
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cn-law-skills-tgz
+          path: '*.tgz'

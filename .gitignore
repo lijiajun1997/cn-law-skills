@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Node
+node_modules/
+*.tsbuildinfo
+
+# 构建产物
+dist/
+build/
+*.tgz
+
+# 本地语料库（由 cnlaw seed 重建，不入版本库）
+**/data/corpus.db
+**/data/corpus.db-wal
+**/data/corpus.db-shm
+**/data/test.db*
+
+# 日志与临时
+*.log
+.DS_Store
+Thumbs.db
+.tmp_*
+.t22/
+
+# 编辑器
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,17 @@
+{
+  "name": "cn-law-international",
+  "version": "0.1.0",
+  "description": "域外法资源索引与路由（纯索引，不重建资源，不内嵌法律数据）",
+  "license": "MIT",
+  "bundles_data": false,
+  "bundles_code": false,
+  "kind": "index-only",
+  "contents": [
+    "SKILL.md",
+    "references/by-jurisdiction.md",
+    "references/data-sources.md",
+    "references/catalogs.md",
+    "references/quality-grading.md"
+  ],
+  "note": "本技能只给出第三方仓库与官方数据源的地址、定级与已知坑。不分发、不再分发其中任何内容。"
+}

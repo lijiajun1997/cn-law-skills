@@ -1,0 +1,35 @@
+{
+  "name": "cn-law-corpus",
+  "version": "0.1.0",
+  "schema_version": 1,
+  "description": "中国法律法规本地检索与引用核验（零依赖、离线、无爬虫）",
+  "license": "MIT",
+  "bundles_data": true,
+  "bundled_data": {
+    "seed/thuboran_laws.db": "MIT (c) 2026 thu-lawyer — 378 部 / 26,196 条",
+    "seed/whthomas_md/": "MIT (c) 2026 whthomas — 行政法规/司法解释/部门规章/法律/宪法"
+  },
+  "data_note": "法条正文依《著作权法》第五条属公开领域；上游仓库为 MIT。对 flk.npc.gov.cn 不做任何自动化访问。",
+  "requires": {
+    "python": ">=3.9",
+    "optional": ["python-docx"]
+  },
+  "commands": {
+    "init": "python scripts/cnlaw.py init",
+    "seed": "python scripts/cnlaw.py seed",
+    "sources": "python scripts/cnlaw.py sources",
+    "import": "python scripts/cnlaw.py import --source <id> --from <path>",
+    "stats": "python scripts/cnlaw.py stats",
+    "search": "python scripts/cnlaw.py search <query>",
+    "get": "python scripts/cnlaw.py get <doc> <art_no> [--date YYYY-MM-DD]",
+    "history": "python scripts/cnlaw.py history <doc> <art_no>",
+    "valid": "python scripts/cnlaw.py valid <doc> <art_no> --date YYYY-MM-DD",
+    "verify": "python scripts/cnlaw.py verify --text <file> --as-of YYYY-MM-DD",
+    "doctor": "python scripts/cnlaw.py doctor"
+  },
+  "data_sources": {
+    "registry": "sources/registry.json",
+    "bundled_corpus": "data/seed/",
+    "note": "随包分发 MIT 授权的公开领域法条语料；可另行扩充至全量"
+  }
+}

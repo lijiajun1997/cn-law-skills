@@ -1,0 +1,68 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要发布的版本号（如 v1.0.0）'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  npm:
+    name: 发布到 npm
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://registry.npmjs.org'
+      - run: npm ci --ignore-scripts || npm install --ignore-scripts
+      - run: node tools/verify-bundle.mjs
+      - run: npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  github:
+    name: 发布 GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts || npm install --ignore-scripts
+      - run: npm pack
+      - name: 生成发布说明
+        run: |
+          TAG=${{ github.event.inputs.tag || github.ref_name }}
+          {
+            echo "## cn-law-skills $TAG"
+            echo
+            echo "中国大陆法与域外法 AI 技能包 —— 随包附带 2,220 部法规 / 75,444 条法条语料。"
+            echo
+            echo "### 安装"
+            echo '```bash'
+            echo "dsh plugin install cn-law-skills"
+            echo '```'
+            echo
+            echo "或从本仓库目录安装：**Plugins → Add plugin**。"
+            echo
+            echo "### 语料"
+            echo
+            echo "GitHub 仓库包含完整语料（\`assets/cn-law-corpus/data/seed/\`，55.7 MB）；"
+            echo "npm 包不含语料，用 \`cnlaw import\` 或从本仓库获取。"
+          } > release-notes.md
+      - name: 创建 Release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ${{ github.event.inputs.tag || github.ref_name }}
+          body_path: release-notes.md
+          files: '*.tgz'

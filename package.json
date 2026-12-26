@@ -1,0 +1,82 @@
+{
+  "name": "cn-law-skills",
+  "version": "1.0.0",
+  "description": "中国大陆法与域外法 AI 技能包 —— 法条检索核验、律师实务五场景、案由裁判规则、确定性计算与文书排版校验。全部离线可用，零外部数据库依赖。",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "skills",
+    "legal",
+    "law",
+    "china-law",
+    "律师",
+    "法条",
+    "法律检索",
+    "合同审查",
+    "民事诉讼"
+  ],
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": {
+      "default": "./index.js"
+    },
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "icon": "./icon.svg",
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "icon.svg",
+    "locale/*.json",
+    "docs",
+    "assets/**/*.md",
+    "assets/**/*.json",
+    "assets/**/*.py",
+    "assets/**/*.csv",
+    "assets/**/*.sql",
+    "assets/**/*.db",
+    "assets/**/*.txt",
+    "LICENSE",
+    "NOTICE.md",
+    "CHANGELOG.md",
+    "README.md",
+    "README.zh.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0",
+    "dsh": "^0.3.0-rc.3"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "~4.1.0 || ~4.2.0-alpha.2",
+    "@deepseek-ai/dsh-skill": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-skill": {
+      "optional": true
+    }
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OWNER/cn-law-skills.git"
+  },
+  "scripts": {
+    "verify": "node tools/verify-bundle.mjs",
+    "registry": "python tools/build-registry.py",
+    "registry:check": "python tools/build-registry.py --check"
+  }
+}
