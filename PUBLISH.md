@@ -14,34 +14,29 @@
 
 ## 一次性准备
 
-### 1. 替换占位符
+### 1. 替换占位符（已完成）
 
-仓库里有两处 `OWNER` 需要换成你的 GitHub 用户名/组织名：
+仓库里的 `OWNER` 已替换为 `realguan`。若要换成别的账号：
 
 ```bash
 grep -rn "OWNER" --include="*.json" --include="*.md" --include="*.py" --include="*.mjs" .
-```
-
-| 文件 | 位置 |
-|---|---|
-| `package.json` | `repository.url` |
-| `assets/cn-law-corpus/scripts/cnlaw.py` | seed 缺失提示里的 clone 地址 |
-| `README.md` / `README.zh.md` / `docs/DETAIL.md` | 安装命令示例 |
-
-也可以直接跑替换：
-
-```bash
-sed -i "s/OWNER/<你的用户名>/g" package.json README.md README.zh.md docs/DETAIL.md
+sed -i "s/realguan/<你的用户名>/g" package.json README.md README.zh.md docs/DETAIL.md
 ```
 
 ### 2. 建仓库
 
+仓库需先在 GitHub 上创建（**空仓库**，不要勾 README / .gitignore）：
+
+<https://github.com/new?name=cn-law-skills>
+
+然后：
+
 ```bash
-git remote add origin https://github.com/<你的用户名>/cn-law-skills.git
+git remote add origin https://github.com/realguan/cn-law-skills.git
 git push -u origin main
 ```
 
-推送时 Git Credential Manager 会弹浏览器登录（一次���，之后缓存）。
+推送时 Git Credential Manager 会弹浏览器登录（一次），之后缓存。
 
 ### 3. 打标签
 
@@ -50,8 +45,8 @@ git tag -a v1.0.0 -m "v1.0.0"
 git push origin v1.0.0
 ```
 
-打标签会触发 `.github/workflows/release.yml`：
-自动发 npm 包 + 建 GitHub Release。
+打标签会触发 `.github/workflows/release.yml`：建 GitHub Release。
+npm 那一步**只在仓库配了 `NPM_TOKEN` secret 时才跑**，没配就跳过，不阻塞发版。
 
 ---
 

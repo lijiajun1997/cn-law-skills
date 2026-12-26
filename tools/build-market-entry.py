@@ -10,8 +10,8 @@
   "description": {"en": "…", "zh": "…"},
   "icon": "https://cdn.jsdelivr.net/npm/cn-law-skills@1.0.0/icon.svg",
   "author": "OWNER",
-  "homepage": "https://github.com/OWNER/cn-law-skills",
-  "repository": {"url": "https://github.com/OWNER/cn-law-skills"},
+  "homepage": "https://github.com/realguan/cn-law-skills",
+  "repository": {"url": "https://github.com/realguan/cn-law-skills"},
   "metadata": {
     "category": "tools",
     "keywords": ["dsh-plugin", "skills", "legal", "china-law", "…"],

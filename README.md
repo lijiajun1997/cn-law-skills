@@ -39,7 +39,7 @@ dsh plugin install cn-law-skills
 从 GitHub 装：
 
 ```bash
-git clone https://github.com/OWNER/cn-law-skills
+git clone https://github.com/realguan/cn-law-skills
 dsh plugin install ./cn-law-skills
 ```
 

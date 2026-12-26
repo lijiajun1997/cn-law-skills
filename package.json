@@ -76,7 +76,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/OWNER/cn-law-skills.git"
+    "url": "git+https://github.com/realguan/cn-law-skills.git"
   },
   "scripts": {
     "verify": "node tools/verify-bundle.mjs",
