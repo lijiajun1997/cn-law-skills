@@ -50,6 +50,49 @@ npm 那一步**只在仓库配了 `NPM_TOKEN` secret 时才跑**，没配就跳�
 
 ---
 
+## 已踩过的坑
+
+**`secrets` 不能出现在 job 级的 `if` 里。**
+
+写成这样：
+
+```yaml
+jobs:
+  npm:
+    if: ${{ secrets.NPM_TOKEN != '' }}     # ← 错
+```
+
+GitHub 会**编译整个工作流失败**：运行的名字退化成文件路径
+（`name: .github/workflows/release.yml` 而不是 `Release`），
+**一个 job 都不生成**，而且每次 push 都会失败一次。
+
+诊断方法：
+
+```bash
+curl -s https://api.github.com/repos/<owner>/<repo>/actions/workflows \
+  -H "Authorization: Bearer $TOKEN" | jq '.workflows[].name'
+```
+
+如果 `name` 等于 `path`，就是工作流没被解析出来。
+
+正确做法：把判断放到 **step 里**，用 `env` 取值：
+
+```yaml
+      - name: 发布到 npm
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::notice::未配置 NPM_TOKEN，跳过"
+            exit 0
+          fi
+          npm publish --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+```
+
+`secrets` 在 step 级 `env` 里是可用的。
+
+---
+
 ## npm 发布
 
 ### 首次需要配置 token
