@@ -1,5 +1,10 @@
 # cn-law-skills
 
+[![npm](https://img.shields.io/npm/v/cn-law-skills.svg)](https://www.npmjs.com/package/cn-law-skills)
+[![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.3.0--rc.3-informational.svg)](https://github.com/lijiajun1997/cn-law-skills)
+[![corpus](https://img.shields.io/badge/corpus-2%2C220%20%E8%A7%84%E6%B3%95%20%2F%2075%2C444%20%E6%9D%A1-informational.svg)](https://github.com/lijiajun1997/cn-law-skills)
+
 **中国大陆法与域外法 AI 技能包** —— 面向 DeepSeek Harness 的离线技能插件。
 
 随包附带 **2,220 部法规 / 75,444 条法条语料**，安装即用：
