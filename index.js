@@ -1,40 +1,55 @@
+/**
+ * cn-law-skills —— 中国大陆法与域外法的一体化插件。
+ *
+ * 一个包装下四件事：
+ *
+ * 1. **技能**（10 个 cn-law-*）：法条检索核验、合同审查、诉讼办案、法律研究、
+ *    文书写作、实务计算、证据整理、域外法索引。
+ * 2. **法条工具**（7 个 law_*）：law_search / law_lookup / law_verify / law_review /
+ *    law_calc / law_status / law_evidence —— Agent 直接调用，不用再找解释器和脚本。
+ * 3. **律师工作台**（lawbench_*）：跨会话的案件空间、团队分工、期限台账、工时，
+ *    配一个 Web 侧边栏面板。
+ * 4. **律师助手预设**（lawyer-assistant）：一套行为准则 + 工具护栏，
+ *    独立于其他预设，不覆盖任何现有配置。
+ *
+ * 技能与工作台共用同一份法条语料（assets/），走同一套 Node 语料层
+ * （lib/corpus.js），所以「工具查到的」和「面板显示的」必然一致。
+ */
+
 import { readFile } from "node:fs/promises";
 import { isAbsolute, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUNDLED_SKILL_RANK } from "@deepseek-ai/dsh-skill";
-import { registerTools } from "./lib/tools.js";
 
-/**
- * cn-law-skills —— 中国大陆法 / 域外法技能包。
- *
- * 注册一个 skill provider，向会话暴露本包内的 9 个技能。
- *
- * **零运行时依赖**：目录元数据（name / description / argument-hint / whenToUse）
- * 预先写在 `assets/registry.json`，由 `tools/build-registry.py` 从各 SKILL.md 生成，
- * 因此本文件不需要解析 YAML —— 这既让本地链接安装（pnpm link）也能跑，
- * 也让列举技能目录时不必读磁盘。
- *
- * `resourceBase` 指向技能**所属的包目录**而不是技能文件所在目录 ——
- * 场景技能（如 cn-law-contract）与包级技能（cn-law-practice）共用同一个
- * 知识层目录，技能正文里的 `references/…`、`scripts/…`、`skills/…`
- * 相对路径因此原样可用，不需要为每个子技能复制一份知识层。
- */
+import { registerTools } from "./lib/tools.js";
+import { LawyerWorkbenchService } from "./workbench/lib/workbench.js";
+import { registerTools as registerWorkbenchTools } from "./workbench/lib/tools.js";
+import { registerSkills as registerWorkbenchSkills } from "./workbench/lib/skills.js";
+
+export const name = "cn-law-skills";
+
+/** 依赖的 service：技能注册 + 工具注册 + 存储域（工作台用）。 */
+export const inject = ["skills", "tools", "storageDomain"];
 
 /** 清单文件位置。 */
 const REGISTRY_PATH = fileURLToPath(new URL("./assets/registry.json", import.meta.url));
 
+/** 技能内容根目录。 */
+const ASSETS_DIR = fileURLToPath(new URL("./assets/", import.meta.url));
+
 /** provider 名（出现在技能的 provider 字段里）。 */
 const PROVIDER_NAME = "cn-law";
 
-/** Cordis 插件名。 */
-const name = "cn-law-skills";
+const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/u;
 
-/** 依赖的 service：技能注册 + 工具注册。 */
-const inject = ["skills", "tools"];
-
-/** 去掉 SKILL.md 的 frontmatter，返回正文。 */
+/**
+ * 去掉 SKILL.md 的 frontmatter，返回正文。
+ * @param {string} raw - 文件原文。
+ * @param {string} path - 文件路径（报错用）。
+ * @returns {string} 正文。
+ */
 function stripFrontmatter(raw, path) {
-	const match = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/u.exec(raw);
+	const match = FRONTMATTER.exec(raw);
 	if (!match) {
 		throw new Error(`cn-law-skills: ${path} has no YAML frontmatter`);
 	}
@@ -43,15 +58,10 @@ function stripFrontmatter(raw, path) {
 
 /**
  * 注册技能 provider。
- *
- * @param ctx - 携带 skill registry 的上下文
+ * @param {object} ctx - Cordis 上下文。
  */
-function apply(ctx) {
+function registerSkillProvider(ctx) {
 	const reported = new Map();
-
-	// 工具层：把确定性能力做成 Agent 可直接调用的工具，
-	// 免去「找解释器 → 找脚本 → 拼参数」这几轮环境考古。
-	registerTools(ctx);
 
 	async function readRegistry(signal) {
 		const raw = await readFile(REGISTRY_PATH, { encoding: "utf8", signal });
@@ -63,7 +73,7 @@ function apply(ctx) {
 	}
 
 	async function readBody(entry, signal) {
-		const path = join(fileURLToPath(new URL("./assets/", import.meta.url)), entry.locator);
+		const path = join(ASSETS_DIR, entry.locator);
 		try {
 			const raw = await readFile(path, { encoding: "utf8", signal });
 			return { kind: "loaded", content: stripFrontmatter(raw, path) };
@@ -126,4 +136,19 @@ function apply(ctx) {
 	}));
 }
 
-export { apply, inject, name };
+/**
+ * 激活插件。
+ * @param {object} ctx - Cordis 上下文。
+ */
+export function apply(ctx) {
+	// 法条工具：Agent 直接调用
+	registerTools(ctx);
+
+	// 律师工作台：案件空间 + 团队 + 期限 + 工时
+	const service = new LawyerWorkbenchService(ctx);
+	registerWorkbenchTools(ctx, service);
+
+	// 技能：法条实务 10 个 + 工作台 4 个
+	registerSkillProvider(ctx);
+	registerWorkbenchSkills(ctx);
+}

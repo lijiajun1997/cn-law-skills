@@ -77,8 +77,16 @@ if (!(await exists(patchPath))) {
 	if (!ids.includes(manifest.name)) {
 		fail(`cordis.patch.yml: 行 id ${ids.join(", ")} 与包名 ${manifest.name} 不一致`);
 	}
-	if (!/inject:\s*\[skills\]/.test(patch)) {
-		fail("cordis.patch.yml: 缺少 inject: [skills]");
+	// 合并后要注入 skills + tools + storageDomain（工作台要存储域）。
+	for (const need of ["skills", "tools", "storageDomain"]) {
+		const re = new RegExp(`inject:\\s*\\[[^\\]]*\\b${need}\\b[^\\]]*\\]`);
+		if (!re.test(patch)) {
+			fail(`cordis.patch.yml: inject 列表里没有 ${need}`);
+		}
+	}
+	// 律师助手预设要在包里，且子路径导入要指向本包。
+	if (!/cn-law-skills\/lawyer-mode/.test(patch)) {
+		fail("cordis.patch.yml: 预设的子路径导入没有指向 cn-law-skills/lawyer-mode");
 	}
 	ok(`patch 插入 ${ids.length} 行`);
 }
