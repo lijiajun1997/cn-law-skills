@@ -1,8 +1,10 @@
 /**
  * 与本包内确定性脚本的桥接。
  *
- * 只调用本机已有的脚本（Python 标准库），不联网、不安装任何东西：
- * - assets/cn-law-corpus/scripts/cnlaw.py：法条精确查询、现行有效性、引用核验。
+ * 法条检索、取条、有效性判定走共享的 Node 语料层（lib/corpus.js）；
+ * 引用核验与期间/利息计算仍调用本机已有的 Python 脚本（仅标准库），
+ * 不联网、不安装任何东西：
+ * - assets/cn-law-corpus/scripts/cnlaw.py：引用核验。
  * - assets/cn-law-practice/scripts/practice_tools.py：期间/利息计算。
  *
  * 工作台与技能包已合并为同一个 bundle，所以脚本就在本包内 ——
@@ -10,13 +12,13 @@
  *
  * 所有结果原样保留脚本的提示与告警；插件不替脚本下法律结论。
  */
-import { spawn } from 'node:child_process';
 import { access } from 'node:fs/promises';
 import { constants } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { getArticle, isValidAt, openCorpus } from '../../lib/corpus.js';
+import { runJson } from '../../lib/tools.js';
 
 /** 本包内的 assets 目录（工作台与技能包已合并，路径固定）。 */
 const LOCAL_ASSETS = fileURLToPath(new URL('../../assets/', import.meta.url));
@@ -40,7 +42,7 @@ export async function detectAssetsDir(settings = {}) {
 	candidates.push(LOCAL_ASSETS);
 	for (const candidate of candidates) {
 		try {
-			const base = isAbsolute(candidate) ? candidate : candidate;
+			const base = candidate;
 			await access(join(base, 'cn-law-corpus', 'scripts', 'cnlaw.py'), constants.R_OK);
 			return base;
 		} catch {
@@ -50,98 +52,26 @@ export async function detectAssetsDir(settings = {}) {
 	return undefined;
 }
 
-async function detectPython(settings = {}) {
-	if (settings.pythonPath) return settings.pythonPath;
-	if (process.env.CN_LAW_PYTHON) return process.env.CN_LAW_PYTHON;
-	return process.platform === 'win32' ? 'py' : 'python3';
-}
-
-function runProcess(file, args, { input, settings = {}, signal, timeoutMs = 60_000 } = {}) {
-	return new Promise((resolve, reject) => {
-		let child;
-		try {
-			child = spawn(file, args, {
-				windowsHide: true,
-				stdio: ['pipe', 'pipe', 'pipe'],
-				env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONUTF8: '1' },
-			});
-		} catch (error) {
-			reject(error);
-			return;
-		}
-		let stdout = '';
-		let stderr = '';
-		let settled = false;
-		const finish = (fn, value) => {
-			if (settled) return;
-			settled = true;
-			clearTimeout(timer);
-			signal?.removeEventListener('abort', onAbort);
-			fn(value);
-		};
-		const onAbort = () => {
-			try {
-				child.kill();
-			} catch {
-				// 进程可能已退出。
-			}
-			finish(reject, Object.assign(new Error('已取消'), { name: 'AbortError' }));
-		};
-		const timer = setTimeout(() => {
-			try {
-				child.kill();
-			} catch {
-				// 进程可能已退出。
-			}
-			finish(reject, new Error(`脚本执行超时（${Math.round(timeoutMs / 1000)} 秒）`));
-		}, timeoutMs);
-		if (signal?.aborted) {
-			onAbort();
-			return;
-		}
-		signal?.addEventListener('abort', onAbort, { once: true });
-		child.stdout.setEncoding('utf8');
-		child.stderr.setEncoding('utf8');
-		child.stdout.on('data', (chunk) => { stdout += chunk; });
-		child.stderr.on('data', (chunk) => { stderr += chunk; });
-		child.on('error', (error) => finish(reject, error));
-		child.on('close', (code) => finish(resolve, { code, stdout, stderr }));
-		child.stdin.on('error', () => {});
-		if (input !== undefined) child.stdin.end(input, 'utf8');
-		else child.stdin.end();
-	});
-}
-
 /**
- * 解析脚本的 JSON 输出；容忍前后非 JSON 行。
- * @param {string} text - 标准输出。
- * @returns {unknown} 解析后的值。
+ * 调用本包 Python 脚本并解析 JSON 输出。
+ *
+ * 统一走 lib/tools.js 的 runJson：解释器探测（DSH 自带运行时优先）、超时、
+ * 取消、UTF-8 环境与 JSON 解析只有一份实现。
+ * settings.pythonPath 留作显式覆盖；不填时用共享探测，不再硬编码 'py'。
+ *
+ * @param {string} script - 脚本绝对路径。
+ * @param {string[]} args - 参数。
+ * @param {object} settings - 工作台设置（可含 pythonPath）。
+ * @param {AbortSignal} [signal] - 取消信号。
+ * @param {string} [input] - 标准输入。
+ * @returns {Promise<unknown>} 解析后的 JSON。
  */
-function parseJsonOutput(text) {
-	const trimmed = text.trim();
-	try {
-		return JSON.parse(trimmed);
-	} catch {
-		const start = Math.min(
-			...['{', '['].map((ch) => {
-				const index = trimmed.indexOf(ch);
-				return index < 0 ? Number.POSITIVE_INFINITY : index;
-			}),
-		);
-		const end = Math.max(trimmed.lastIndexOf('}'), trimmed.lastIndexOf(']'));
-		if (Number.isFinite(start) && end > start) return JSON.parse(trimmed.slice(start, end + 1));
-		throw new Error('脚本没有返回可解析的 JSON');
-	}
-}
-
 async function runJsonScript(script, args, settings, signal, input) {
-	const python = await detectPython(settings);
-	const result = await runProcess(python, [script, ...args], { input, settings, signal });
-	if (result.code !== 0) {
-		const detail = (result.stderr || result.stdout || '').trim().slice(0, 800);
-		throw new Error(`脚本退出码 ${result.code}：${detail || '无输出'}`);
-	}
-	return parseJsonOutput(result.stdout);
+	return runJson(script, args, {
+		input,
+		signal,
+		python: settings?.pythonPath || undefined,
+	});
 }
 
 async function requireAssets(settings) {
@@ -189,7 +119,7 @@ export async function runPractice(settings, args, options = {}) {
  * @param {string} doc - 法规名（可为简称）。
  * @param {string} artNo - 条号（阿拉伯数字或中文）。
  * @param {string} date - 基准日 YYYY-MM-DD。
- * @param {AbortSignal} [signal] - 取消信号。
+ * @param {AbortSignal} [signal] - 取消信号（Node 层查询是同步的，保留参数以兼容调用方）。
  * @returns {Promise<{found: boolean, article?: object, validity?: object, warnings: string[]}>} 查询结果。
  */
 export async function lookupArticle(settings, doc, artNo, date, signal) {
@@ -200,7 +130,7 @@ export async function lookupArticle(settings, doc, artNo, date, signal) {
 	let validity;
 	try {
 		const db = openCorpus();
-		list = getArticle(db, String(doc), String(artNo));
+		list = getArticle(db, String(doc), String(artNo), date);
 		validity = isValidAt(db, String(doc), String(artNo), date);
 	} catch (error) {
 		if (error?.code === 'CORPUS_NOT_BUILT') {

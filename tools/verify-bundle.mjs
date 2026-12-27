@@ -10,7 +10,9 @@
  *   5. icon.svg 存在、是可解码的 SVG、≤ 256 KiB
  *   6. assets/registry.json 里的每个技能都存在、frontmatter 有 name 与 description
  *   7. assets/registry.json 里没有指向包外的路径
- *   8. files 字段覆盖了实际存在的运行时文件
+ *   8. files 字段覆盖了实际存在的运行时文件（lib / workbench / preset / 工作台技能）
+ *   9. workbench/client.js 的模块加载器 id 等于包名（否则侧边栏面板不会出现）
+ *  10. 工作台 4 个技能的 frontmatter 齐全
  *
  * 用法：node tools/verify-bundle.mjs
  * 退出码 0 = 通过。
@@ -89,6 +91,38 @@ if (!(await exists(patchPath))) {
 		fail("cordis.patch.yml: 预设的子路径导入没有指向 cn-law-skills/lawyer-mode");
 	}
 	ok(`patch 插入 ${ids.length} 行`);
+}
+
+// ── 2b. 客户端模块 id 必须等于包名 ─────────────────────────────────────
+// DSH 的模块加载器按包名索引 factory。id 写成别的（比如合并前的旧包名）时
+// 浏览器端不会报错，只是面板永远不出现 —— 所以这里静态检查。
+if (!manifest.dsh?.client) {
+	fail("package.json: 缺少 dsh.client（侧边栏面板不会加载）");
+} else if (manifest.dsh.client.platform !== "web") {
+	fail(`package.json: dsh.client.platform 应为 web（${manifest.dsh.client.platform}）`);
+}
+if (!manifest.exports?.["./client"]) {
+	fail("package.json: 缺少 ./client 导出");
+} else {
+	const clientPath = join(ROOT, manifest.exports["./client"]);
+	if (!(await exists(clientPath))) {
+		fail(`package.json: ./client 指向不存在的 ${manifest.exports["./client"]}`);
+	} else {
+		const client = await readFile(clientPath, "utf8");
+		const idMatch = /__ModuleLoader__\.load\(\{\s*id:\s*['"`]([^'"`]+)['"`]/.exec(client);
+		if (!idMatch) {
+			fail(`${manifest.exports["./client"]}: 找不到 __ModuleLoader__.load({ id }) 注册`);
+		} else if (idMatch[1] !== manifest.name) {
+			fail(`${manifest.exports["./client"]}: 模块 id 是「${idMatch[1]}」，应等于包名「${manifest.name}」（否则面板不会加载）`);
+		} else {
+			ok(`客户端模块 id = ${manifest.name}`);
+		}
+	}
+}
+if (!manifest.exports?.["./lawyer-mode"]) {
+	fail("package.json: 缺少 ./lawyer-mode 导出（律师助手预设挂载不到）");
+} else if (!(await exists(join(ROOT, manifest.exports["./lawyer-mode"])))) {
+	fail(`package.json: ./lawyer-mode 指向不存在的 ${manifest.exports["./lawyer-mode"]}`);
 }
 
 // ── 3/4. locale ─────────────────────────────────────────────────────────
@@ -225,11 +259,47 @@ if (!(await exists(registryPath))) {
 	ok(`${skills.length} 个技能已登记`);
 }
 
+// ── 7b. 工作台技能 frontmatter ──────────────────────────────────────────
+
+const workbenchSkills = ["lawyer-workbench", "lawyer-assistant-mode", "lawbench-data", "lawyer-team"];
+for (const name of workbenchSkills) {
+	const path = join(ROOT, "workbench", "skills", name, "SKILL.md");
+	if (!(await exists(path))) {
+		fail(`工作台技能缺失：workbench/skills/${name}/SKILL.md`);
+		continue;
+	}
+	const raw = await readFile(path, "utf8");
+	const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(raw);
+	if (!fm) {
+		fail(`workbench/skills/${name}/SKILL.md: 没有 YAML frontmatter`);
+		continue;
+	}
+	for (const key of ["name", "description", "argument-hint", "whenToUse"]) {
+		if (!new RegExp(`^${key}:\\s*\\S`, "m").test(fm[1])) {
+			fail(`workbench/skills/${name}/SKILL.md: frontmatter 缺 ${key}`);
+		}
+	}
+}
+
 // ── 8. files 覆盖 ───────────────────────────────────────────────────────
 
 const required = [
 	"index.js",
+	"lib/corpus.js",
+	"lib/tools.js",
+	"workbench/lib/workbench.js",
+	"workbench/lib/tools.js",
+	"workbench/lib/skills.js",
+	"workbench/lib/external.js",
+	"workbench/lib/model.js",
+	"workbench/lib/store.js",
+	"workbench/lib/team.js",
+	"workbench/client.js",
+	"preset/lawyer-mode.js",
+	...workbenchSkills.map((name) => `workbench/skills/${name}/SKILL.md`),
 	manifest.dsh?.bundle?.patch,
+	manifest.exports?.["./client"],
+	manifest.exports?.["./lawyer-mode"],
 	manifest.icon,
 	"locale/en.json",
 	"locale/zh.json",

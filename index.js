@@ -151,4 +151,21 @@ export function apply(ctx) {
 	// 技能：法条实务 10 个 + 工作台 4 个
 	registerSkillProvider(ctx);
 	registerWorkbenchSkills(ctx);
+
+	// 启动诊断：记一行预设清单（只记 id 与状态，不涉及任何案件数据），便于排障。
+	ctx.inject(["agentPresets"], (presetCtx) => {
+		Promise.resolve().then(async () => {
+			try {
+				const listed = await presetCtx.agentPresets.list();
+				const summary = listed.map((preset) => {
+					const id = preset?.id ?? preset?.definition?.id ?? "";
+					const status = preset?.status ?? preset?.state ?? "";
+					return `${id}${status ? `(${typeof status === "string" ? status : JSON.stringify(status)})` : ""}`;
+				});
+				ctx.logger?.info?.(`cn-law-skills: presets=[${summary.join(", ")}]`);
+			} catch (error) {
+				ctx.logger?.warn?.(`cn-law-skills: 读取预设清单失败：${String(error)}`);
+			}
+		});
+	});
 }

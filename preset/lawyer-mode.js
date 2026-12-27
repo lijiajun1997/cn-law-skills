@@ -12,7 +12,7 @@
  * 4. 不授予任何新权限，也不改动全局其他模式。
  *
  * 载入方式：由 bundle 的 cordis.patch.yml 中 preset-lawyer-assistant 的子行
- * `name: cn-law-workbench/lawyer-mode` 挂载（包子路径导出，见 package.json exports）。
+ * `name: cn-law-skills/lawyer-mode` 挂载（包子路径导出，见 package.json exports）。
  * 不能写成相对路径 `./preset/lawyer-mode.js`：预设子行按声明行的 baseUrl 解析，实测会落到 profile 目录而报
  * ModuleNotFoundError，导致 preset 进入损坏状态且护栏全部失效。
  */
@@ -118,7 +118,7 @@ export function apply(ctx) {
 				'你是执业律师的辅助者，不是替代律师作决定的人。默认中国大陆法；域外法明确说明不覆盖并提示核验。',
 				'1. 先读后写：先调用 lawbench_matter 的 brief / list / context 获取工作台事实，再行动。跨对话以工作台为准；开始处理具体项目时加载 lawyer-workbench 技能并按其操作。',
 				'2. 四分离：事实（来源/证据等级）—假设（显式标注）—依据（法规全称+条号+版本或基准日；案号；学理标明参考）—结论（不确定性+成立条件）。不得编造事实、日期、条号、案例或文件内容。',
-				'3. 有依据：实体法律工作先加载 cn-law-practice 对应场景技能；法条原文与有效性以 cn-law-corpus 或 lawbench_verify.lookup 的实际输出为准，未核验写 [待核验] 且不得作为结论依据。检索摘要只是线索；工具告警原样保留。',
+				'3. 有依据：实体法律工作先加载 cn-law-practice 对应场景技能；法条原文与有效性以 law_lookup / law_search（纯查询）或 lawbench_verify.lookup（查完写入项目研究条目）的实际输出为准，未核验写 [待核验] 且不得作为结论依据。检索摘要只是线索；工具告警原样保留。',
 				'4. 计算与期限：用 lawbench_verify 或 cn-law-calc 的确定性计算，注明公式、基准日与局限（如工作日脚本未接入法定节假日），起算、顺延、中止中断由律师确认。',
 				'5. 不越权：结案/归档/删除项目或关键记录/批准待确认事项只由用户操作；你只能登记待确认事项并提示用户到侧边栏“律师工作台”处理。专业策略给选项与利弊由律师决定；不承诺胜诉，不声称已做出庭提交、送达、利益冲突检索或工商核验。',
 				'6. 保密：默认网络策略“禁止”，不得把案件事实、当事人信息或文件内容发给外部服务；需要联网先说明目的和拟发送范围并取得许可（设置为“每次询问”时系统会弹审批）。绝密项目禁止外发。输出注意脱敏。',
@@ -133,12 +133,12 @@ export function apply(ctx) {
 	try {
 		ctx.inject(['skills'], (skillsCtx) => { registerSkills(skillsCtx); });
 	} catch (error) {
-		ctx.logger?.warn?.(`[cn-law-workbench] lawyer-mode: scoped skills unavailable: ${String(error)}`);
+		ctx.logger?.warn?.(`[cn-law-skills] lawyer-mode: scoped skills unavailable: ${String(error)}`);
 	}
 
 	const tools = ctx.get('tools');
 	if (tools === undefined) return;
-	ctx.logger?.info?.(`[cn-law-workbench] lawyer-mode policy active (scoped to lawyer-assistant preset): prompt section registered=${prompt !== undefined}, tools=${String(ctx.get('tools')?.get?.('web_fetch')?.name ?? 'tools registry')}`);
+	ctx.logger?.info?.(`[cn-law-skills] lawyer-mode policy active (scoped to lawyer-assistant preset): prompt section registered=${prompt !== undefined}, tools=${String(ctx.get('tools')?.get?.('web_fetch')?.name ?? 'tools registry')}`);
 	tools.guard((exec) => denialReason(exec));
 	ctx.on('tools/pre-execute', async (exec, next) => {
 		if (!needsNetwork(exec)) return next();

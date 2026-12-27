@@ -44,6 +44,45 @@
   需先卸载 `cn-law-workbench` 再装本包 —— 数据留在本机存储域，不受影响。
 - `lawbench_verify` 的法条查询改走 Node 语料层，结果与 `law_lookup` 一致。
 
+### 合并后的 review 修正（同属 1.1.0，未另发版）
+
+**阻断级**
+
+- `workbench/client.js` 的模块加载器 id 还是旧包名 `cn-law-workbench`。
+  DSH 按包名索引客户端 factory，id 不符时不会报错，只是侧边栏面板永远不出现。
+  已改为 `cn-law-skills`，并在 `verify-bundle.mjs` 加静态检查防止再犯。
+
+**重复实现收拢**
+
+- 工作台 `lawbench_verify.search` 原本另起 Python 进程调 `cnlaw search`。
+  现在走共享的 Node 语料层（`lib/corpus.js`），与 `law_search` 同一套实现。
+- 工作台 `external.js` 自己实现了一套 `detectPython`（Windows 硬编码 `py`）+
+  子进程 + JSON 解析。现在复用 `lib/tools.js` 的 `runJson` 与解释器探测
+  （优先 DSH 自带运行时），`settings.pythonPath` 仍可覆盖。
+- 工作台 4 个技能的元数据原本在 `workbench/lib/skills.js` 里另抄一份，
+  与 SKILL.md 已经漂移。现在只从各 SKILL.md 的 frontmatter 读。
+- `index.js` 补回启动诊断（记一行预设清单 id 与状态，不含案件数据）。
+
+**行为修正**
+
+- `law_lookup`：`asOf` 默认改本地日期（原先 `toISOString` 是 UTC，北京时间
+  0–8 点会差一天）；且真正把 `asOf` 传给 `getArticle`（描述里承诺「给了日期
+  就取当时生效的版本」，之前只有显式传 asOf 才生效）；结果顶层的 `asOf`
+  之前被 `rows[0].as_of`（恒为 null）覆盖。
+- `law_calc` deadline：`days` 改为必填。之前缺省会悄悄按 15 天计算。
+- `law_evidence` 工具描述里的 R-A/R-B/R-C、工作底稿等行话清理。
+
+**清理**
+
+- 删除合并残留的死文件 `workbench/cordis.patch.yml`、`workbench/icon.svg`。
+- `preset/lawyer-mode.js`、`workbench/lib/skills.js` 的错误/日志前缀改为新包名。
+- `workbench/client.js` 设置页文案：不再说「另装 cn-law-skills」「自动在常见位置
+  查找」，改为说明语料随本插件附带、一般留空即可。
+- README 中英文与 DETAIL：去重（重复的技能行、重复的命令块）、去掉「门禁/路由/
+  内核/交付物」等行话、去掉对旧命令行的主推。
+- CI：JS 语法检查覆盖全部运行时文件；新增工作台集成自检 `test_workbench.mjs`；
+  `engines.node` 提到 `>=22.13.0`（`node:sqlite` 免 flag 的最低版本）。
+
 ## [1.0.0] — 2026-12-27
 
 首个发布版。DSH bundle 形式，9 个技能，随包附带法条语料。

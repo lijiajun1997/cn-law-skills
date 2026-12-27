@@ -22,7 +22,7 @@ import {
 	daysBetween, deadlineState, isActiveMatter, localDate, maskIdNumber, normalizeRecord, normalizeSettings,
 	stagePosition, taskProgress,
 } from './model.js';
-import { detectAssetsDir, lookupArticle, runCnlaw, runPractice, verifyCitations } from './external.js';
+import { detectAssetsDir, lookupArticle, runPractice, verifyCitations } from './external.js';
 import { buildTeamOverview, inferRequiredAreas, suggestStaffing, workloadOf, withWorkload } from './team.js';
 
 const REMOTE_DESCRIPTOR = '@deepseek-ai/dsh-typert-protocol/remote-methods';

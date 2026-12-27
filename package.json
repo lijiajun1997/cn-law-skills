@@ -79,7 +79,7 @@
     }
   },
   "engines": {
-    "node": ">=22.12.0",
+    "node": ">=22.13.0",
     "dsh": "^0.3.0-rc.3"
   },
   "peerDependencies": {
@@ -117,8 +117,9 @@
   },
   "scripts": {
     "verify": "node tools/verify-bundle.mjs",
-    "test": "node tools/tests/test_corpus.mjs && node tools/tests/test_tools.mjs",
+    "test": "node tools/tests/test_corpus.mjs && node tools/tests/test_tools.mjs && node tools/tests/test_workbench.mjs",
     "registry": "python tools/build-registry.py",
-    "registry:check": "python tools/build-registry.py --check"
+    "registry:check": "python tools/build-registry.py --check",
+    "check": "node tools/verify-bundle.mjs && node tools/tests/test_tools.mjs && node tools/tests/test_workbench.mjs"
   }
 }

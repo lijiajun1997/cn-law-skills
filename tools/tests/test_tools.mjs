@@ -98,6 +98,22 @@ console.log("\n③ law_lookup");
 	check("查不到时 found=false 而非报错", r.found === false);
 	check("查不到时给出警示", typeof r.caveat === "string" && r.caveat.length > 0);
 }
+{
+	// 基准日要一路传到有效性判定：民法典 2021-01-01 才生效，2019 年应判「尚未生效」
+	const r = await registered.get("law_lookup").execute(
+		{ doc: "民法典", article: "585", asOf: "2019-01-01" }, exec,
+	);
+	check("asOf 透传到有效性判定", r.validity?.status === "尚未生效", r.validity?.status);
+	check("结果带回请求的基准日", r.asOf === "2019-01-01", String(r.asOf));
+}
+{
+	const r = await registered.get("law_lookup").execute(
+		{ doc: "民法典", article: "585" }, exec,
+	);
+	const d = new Date();
+	const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+	check("默认基准日是本地日期", r.asOf === today, `${r.asOf} vs ${today}`);
+}
 
 console.log("\n④ law_verify");
 {
@@ -133,6 +149,14 @@ console.log("\n⑤ law_calc");
 		await registered.get("law_calc").execute({ action: "interest", principal: -1, rate: 0.04, from: "2026-01-01", to: "2026-12-31" }, exec);
 	} catch { threw = true; }
 	check("负本金被拒绝", threw);
+}
+{
+	// days 缺失时必须报错 —— 不能悄悄按某个默认天数算
+	let threw = false;
+	try {
+		await registered.get("law_calc").execute({ action: "deadline", baseDate: "2026-01-01" }, exec);
+	} catch { threw = true; }
+	check("deadline 缺 days 被拒绝", threw);
 }
 
 console.log("\n⑥ law_status");

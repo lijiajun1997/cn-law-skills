@@ -3,126 +3,146 @@
 [![npm](https://img.shields.io/npm/v/cn-law-skills.svg)](https://www.npmjs.com/package/cn-law-skills)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.3.0--rc.3-informational.svg)](https://github.com/lijiajun1997/cn-law-skills)
-[![corpus](https://img.shields.io/badge/corpus-2%2C220%20%E8%A7%84%E6%B3%95%20%2F%2075%2C444%20%E6%9D%A1-informational.svg)](https://github.com/lijiajun1997/cn-law-skills)
+[![corpus](https://img.shields.io/badge/corpus-2%2C220%20statutes%20%2F%2075%2C444%20articles-informational.svg)](https://github.com/lijiajun1997/cn-law-skills)
 
-**China law toolkit** — a single DSH plugin covering four things:
+**China law toolkit** — a single DeepSeek Harness plugin that bundles four things:
 
 | | What you get |
 |---|---|
-| **Skills** | Statute search and citation verification, contract review, litigation, legal research, drafting, calculation, evidence organization, international law index (10) |
-| **Statute tools** | `law_search` / `law_lookup` / `law_verify` / `law_review` / `law_calc` / `law_status` / `law_evidence` — callable directly by the agent |
+| **Skills** | Statute search and citation verification, contract review, litigation, legal research, drafting, calculation, evidence organization, international law index (10), plus 4 workbench skills |
+| **Statute tools** | `law_search` / `law_lookup` / `law_verify` / `law_review` / `law_calc` / `law_status` / `law_evidence` — called directly by the agent |
 | **Lawyer workbench** | Sidebar panel: matters, progress, tasks, deadline ledger, documents, research, notes and time across conversations; team profiles and assignment |
 | **Lawyer assistant mode** | Choose it when starting a session: strict, evidence-based, non-overreaching conduct rules with tool guardrails; outbound network disabled by default |
 
 Ships with **2,220 statutes / 75,444 articles** — fully offline, no database
-subscription, no API key.
+subscription, no API key. The GitHub repository includes the seed data so the
+corpus is ready out of the box; the npm package omits it to keep the download
+small — build the local database following the import paths in the
+[cn-law-corpus skill](assets/cn-law-corpus/SKILL.md).
 
 [中文](README.zh.md) | English
 
 ---
 
-## 装什么
+## Skills
 
-| 技能 | 做什么 |
+| Skill | What it does |
 |---|---|
-| `cn-law-corpus` | 法条本地检索、原文调取、现行有效判定、**引用核验（防幻觉）** |
-| `cn-law-practice` | 实务套件入口：场景路由、协作地图、通用红线 |
-| `cn-law-core` | 共享内核：证据分级、推理方法、期间通则、排版规范 |
-| `cn-law-contract` | 合同审查与起草：7 步工作流、8 维评分标尺、修订路由 |
-| `cn-law-litigation` | 民事诉讼办案：程序审查、请求权要件、举证、期限 |
-| `cn-law-research` | 法律检索与研究：检索命题、检索充分性、研究报告 |
-| `cn-law-drafting` | 法律文书写作：六态填充契约、排版闸门、交付门禁 |
-| `cn-law-calc` | 实务计算与硬规则：利息、加班费、违约金、时效、期限台账 |
-| `cn-law-evidence` | 证据整理与举证：资料包解析与 OCR、证据定性与分类、要件-证据-缺口、证据清单/目录/证据册、质证意见、分层交付 |
-| `cn-law-international` | 域外法资源索引：各法域官方源与可用项目 |
+| `cn-law-corpus` | Local statute search, exact article lookup, in-force check, **citation verification** |
+| `cn-law-practice` | Practice entry point: scenario routing, collaboration map, general red lines |
+| `cn-law-core` | Shared foundation: evidence grading, reasoning method, time limits, document formatting |
+| `cn-law-contract` | Contract review and drafting: 7-step workflow, 8-dimension rubric, revision guidance |
+| `cn-law-litigation` | Civil litigation: procedure check, claim elements, burden of proof, deadlines |
+| `cn-law-research` | Legal research: search questions, sufficiency check, research reports |
+| `cn-law-drafting` | Legal document drafting: six-state fill-in, formatting rules, pre-delivery check |
+| `cn-law-calc` | Deterministic calculation: interest, overtime, liquidated damages, limitation periods, deadline ledger |
+| `cn-law-evidence` | Evidence organization: document parsing and OCR, classification, element-to-evidence gap analysis, evidence lists / index / bundle, cross-examination notes |
+| `cn-law-international` | Foreign-law resource index: official sources and usable projects by jurisdiction |
 
-**Workbench skills**: `lawyer-workbench` (workbench manual), `lawyer-assistant-mode` (conduct rules), `lawyer-team` (team and assignment), `lawbench-data` (JSON protocol)
+**Workbench skills**: `lawyer-workbench` (workbench manual), `lawyer-assistant-mode`
+(conduct rules), `lawyer-team` (team and assignment), `lawbench-data` (JSON protocol).
 
-知识层：60 份参考文件（要件树、条款库、期限表、口径表、30 个案由的裁判规则卡）
-＋ 7 张结构化 CSV。
+Knowledge layer: 60 reference files (element trees, clause library, deadline tables,
+calibration tables, cause-of-action rule cards for 30 causes) plus 7 structured CSV tables.
 
 ---
 
-## 装
+## Install
 
-**Plugins → Add plugin → 选本目录**，或：
+**Plugins → Add plugin → choose this directory**, or:
 
 ```bash
 dsh plugin install cn-law-skills
 ```
 
-从 GitHub 装：
+From GitHub:
 
 ```bash
 git clone https://github.com/lijiajun1997/cn-law-skills
 dsh plugin install ./cn-law-skills
 ```
 
----
-
-## 用
-
-```
-用户：这份合同有什么风险？
-  ↓ cn-law-practice 分流 → cn-law-contract
-  ↓ cn-law-core 提供纪律（不重复读）
-  ↓ 读 contract-review-workflow.md + clause-library/_index.md
-  ↓ cn-law-corpus 核验条号 → cnlaw get / cnlaw valid
-  ↓ 产出：问题清单 + 双轴评级 + 修订建议
-```
-
-**协作铁律**
-
-1. 一个结论只在一处定 —— 文书环节不修改上游结论，有问题退回上游。
-2. 条号只从 `cn-law-corpus` 出 —— 任何场景不得凭记忆写条号。
-3. 交付前统一过门禁 —— `practice_tools.py gate` 是唯一检查点。
+After install: the skills appear in the session skill catalog; tools are called
+directly by the agent; the sidebar gains a “律师工作台” panel; new sessions can
+choose the “律师助手” preset.
 
 ---
 
-## 工具
+## How it works
 
-全部**仅用 Python 标准库**，无需 `pip install`。
+```
+User: what are the risks in this contract?
+  ↓ cn-law-practice routes → cn-law-contract
+  ↓ cn-law-core supplies discipline (loaded once)
+  ↓ read contract-review-workflow.md + clause-library/_index.md
+  ↓ law_lookup verifies article numbers (or law_search to find provisions)
+  ↓ output: issue list + dual-axis rating + revision advice
+  ↓ user wants a formal opinion → cn-law-drafting → law_review pre-delivery check
+```
+
+**Three rules**
+
+1. Each conclusion is settled in one place — drafting does not rewrite earlier
+   conclusions; problems go back to the previous step.
+2. Article numbers come only from the statute corpus — use `law_lookup` to fetch
+   the text; never cite from memory.
+3. Run the pre-delivery check once — `law_review` is the single checkpoint.
+
+---
+
+## Tools
+
+Statute queries run on Node's built-in sqlite (`node:sqlite`) with no subprocess;
+the remaining scripts use only the Python standard library, no `pip install`.
+
+| To do this | Call |
+|---|---|
+| Search statutes by keywords | `law_search(query, limit?)` |
+| Fetch an article by law name + number, check it is in force | `law_lookup(doc, article, asOf?)` |
+| Check citations in an analysis for defects | `law_verify(text, asOf?)` |
+| Pre-delivery check (placeholders / missing source tags / overreach / missing scope) | `law_review(text)` |
+| Period, interest, deadline ledger | `law_calc(action, …)` |
+| Corpus size, sources, alias resolution, version history | `law_status(action, …)` |
+| Organize evidence | `law_evidence(action, …)` |
+| Workbench: matters / records / team / bulk import | `lawbench_matter` / `lawbench_record` / `lawbench_team` / `lawbench_data` |
+| Workbench: verify an article and record it under the matter | `lawbench_verify(action, …)` |
+
+Only two cases need running a command yourself:
 
 ```bash
-cnlaw.py search 违约金                      # 检索（支持意译式查询）
-cnlaw.py get 民法典 第585条                 # 取条
-cnlaw.py valid 民法典 第585条 --date 2026-12-26   # 现行有效判定
-cnlaw.py verify --text answer.md --as-of 2026-12-26  # 引用核验
+# Court document formatting check (parameters must be checked against the court's template)
+python assets/cn-law-practice/scripts/doc_format_checks.py --mode docx draft.docx
 
-practice_tools.py gate --file 交付物.md      # 交付前门禁
-practice_tools.py deadline --from 2026-01-01 --days 15 --skip-holidays
-practice_tools.py ledger --file 台账.csv      # 在办案件期限台账
-doc_format_checks.py --mode docx 出稿.docx    # 文书排版校验
-
-evidence_tools.py inventory --root 资料包 --out 工作区   # 清点→解析→摘要→标签→分类→索引
-evidence_tools.py ocr-inbox  --index 索引.json --ocr ocr.json   # 回填 OCR 结果
-evidence_tools.py classify  --index 索引.json   # 定性：证据种类/原件要求/风险等级
-evidence_tools.py map       --index 索引.json --elements 要件表.csv   # 要件-证据-缺口
-evidence_tools.py build     --index 索引.json --out 成果   # 三层产出：提交法院/交付客户/内部工作底稿
-evidence_tools.py check     --index 索引.json --manifest 成果/提交法院/证据清单.csv
+# When the corpus database is missing (npm package ships without seed data)
+python assets/cn-law-corpus/scripts/cnlaw.py seed
 ```
 
 ---
 
-## 不覆盖什么
+## What it does not cover
 
-案例与判决书检索、企业工商信息核验、地方性口径、实时法规动态，
-以及利益冲突检索 / 计时计费 / 律所管理。
+Case law and judgment search, company registration verification, local court
+practice variations, real-time regulatory updates, conflict-of-interest checks,
+timekeeping/billing, and law-firm management.
 
-**原则：宁可标「待核验」，不假装能做。**
+**Principle: mark it “pending verification” rather than pretend.**
 
 ---
 
-## 授权
+## License
 
-代码 MIT。随包语料为公开领域法条文本（《著作权法》第五条），
-来源与许可见 [NOTICE.md](NOTICE.md)。
+Code is MIT. The bundled corpus is public-domain statutory text (Article 5 of the
+Copyright Law of the PRC). See [NOTICE.md](NOTICE.md) for sources and licenses.
 
-## 开发
+## Development
 
 ```bash
-python tools/audit.py .                    # 质量自检
-python tools/tests/test_skill_links.py     # 技能协作性
-python tools/tests/test_content_parity.py  # 知识层结构
-node tools/verify-bundle.mjs               # bundle 自检
+python tools/audit.py .                    # quality audit
+python tools/tests/test_skill_links.py     # skill collaboration
+python tools/tests/test_content_parity.py  # knowledge layer structure
+python tools/build-registry.py --check     # skill registry in sync with SKILL.md
+node tools/verify-bundle.mjs               # bundle self-check
+node tools/tests/test_corpus.mjs           # corpus layer (Node vs Python)
+node tools/tests/test_tools.mjs            # statute tools
+node tools/tests/test_workbench.mjs        # workbench ↔ skills/corpus integration
 ```

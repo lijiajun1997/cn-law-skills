@@ -4,7 +4,8 @@
  * 工具只做参数整形、身份确认与结果渲染；权限判断全部落在 Host 服务里。
  */
 import { ASSIGNMENT_ROLES, DEADLINE_RULES, MATTER_STATUSES, MATTER_TYPES, PRACTICE_AREAS, TASK_STATUSES } from './model.js';
-import { runCnlaw, runPractice } from './external.js';
+import { runPractice } from './external.js';
+import { openCorpus, searchArticles } from '../../lib/corpus.js';
 import { withWorkload } from './team.js';
 
 const textRender = (args, value) => [{ type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) }];
@@ -208,8 +209,8 @@ export function registerTools(ctx, service) {
 	tools.register({
 		name: 'lawbench_verify',
 		description: [
-			'律师工作台 · 核验与确定性计算（离线调用 cn-law-skills 技能包脚本，不联网）。',
-			'action: lookup —— 精确查询法规条文原文并做现行有效性初筛（doc 法规名，article 条号如 585 或 第五百八十五条，asOf 基准日 YYYY-MM-DD）；默认把结果记入研究条目（save:false 可关闭，matterId 省略用当前绑定项目）。返回原文、来源、有效性状态与脚本告警；这些结果只代表本地语料，引用前仍须按 cn-law-corpus 技能规则核对。verify_text —— 用 cnlaw verify 检查一段文本中的法条引用缺陷，save:true 时把摘要记入研究条目。search —— 关键词检索本地法规语料，返回前 limit 条摘要。deadline —— 期间天数计算（baseDate, days, rule: 自然日/工作日）；工作日仅跳过周末、未接入法定节假日与调休，结果需律师核验。interest —— 单利计算（principal, rate 年利率小数如 0.04, from, to, kind）。',
+			'律师工作台 · 法条核验与确定性计算（离线，不联网）。lookup / search 走本地语料层（node:sqlite），其余走本机脚本。',
+			'action: lookup —— 精确查询法规条文原文并做现行有效性初筛（doc 法规名，article 条号如 585 或 第五百八十五条，asOf 基准日 YYYY-MM-DD）；默认把结果记入研究条目（save:false 可关闭，matterId 省略用当前绑定项目）。返回原文、来源、有效性状态与脚本告警；这些结果只代表本地语料，引用前仍须按 cn-law-corpus 技能规则核对。verify_text —— 检查一段文本中的法条引用缺陷，save:true 时把摘要记入研究条目。search —— 关键词检索本地法规语料，返回前 limit 条摘要。deadline —— 期间天数计算（baseDate, days, rule: 自然日/工作日）；工作日仅跳过周末、未接入法定节假日与调休，结果需律师核验。interest —— 单利计算（principal, rate 年利率小数如 0.04, from, to, kind）。',
 			'不得把本工具未返回的法条原文或有效性写成已核验；未命中时如实标注待核验。',
 		].join('\n'),
 		parameters: {
@@ -251,9 +252,9 @@ export function registerTools(ctx, service) {
 				const query = String(args.query ?? '').trim();
 				if (!query) fail('search 需要 query。');
 				const limit = Math.min(Math.max(Number(args.limit ?? 5), 1), 10);
-				const rows = await runCnlaw(settings, ['search', query, '--limit', String(limit)], { signal: exec.signal });
-				const list = Array.isArray(rows) ? rows : [];
-				return { query, count: list.length, results: list.map((r) => ({ law: r.title, article: r.art_label, status: r.status, docType: r.doc_type, effectiveDate: r.effective_date, excerpt: String(r.text ?? '').slice(0, 500), sourceUrl: r.source_url ?? '' })), caveat: '检索结果按相关度排序，可能包含已修改或历史文本；引用前请用 lookup 取得原文并核验有效性。' };
+				// 与 law_search 同一个语料层、同一套检索语义 —— 不另起 Python 进程。
+				const rows = searchArticles(openCorpus(), query, { limit });
+				return { query, count: rows.length, results: rows.map((r) => ({ law: r.title, article: r.art_label, status: r.status, docType: r.doc_type, effectiveDate: r.effective_date, excerpt: String(r.text ?? '').slice(0, 500), sourceUrl: r.source_url ?? '' })), caveat: '检索结果按相关度排序，可能包含已修改或历史文本；引用前请用 lookup 取得原文并核验有效性。' };
 			}
 			if (action === 'deadline') return service.computeDeadline({ baseDate: args.baseDate, days: args.days, rule: args.rule ?? '自然日' }, settings);
 			if (action === 'interest') {

@@ -39,7 +39,10 @@ jobs:
           PY
 
       - name: 语法检查（JavaScript）
-        run: node --check index.js
+        run: |
+          for f in index.js lib/*.js preset/*.js workbench/lib/*.js workbench/client.js tools/*.mjs tools/tests/*.mjs; do
+            node --check "$f" || exit 1
+          done
 
       - name: bundle 自检
         run: node tools/verify-bundle.mjs
@@ -72,6 +75,9 @@ jobs:
 
       - name: 工具层自检
         run: node tools/tests/test_tools.mjs
+
+      - name: 工作台与技能/法条层集成自检
+        run: node tools/tests/test_workbench.mjs
 
   package:
     name: 打包
