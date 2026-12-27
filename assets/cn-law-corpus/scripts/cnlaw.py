@@ -25,6 +25,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
+import aliases as A          # noqa: E402
 import query as Q            # noqa: E402
 import store as S            # noqa: E402
 import verify as V           # noqa: E402
@@ -217,6 +218,11 @@ def cmd_seed(args) -> int:
     if filled:
         print(f"✓ 补全 source_url: {filled} 部")
 
+    # 常用简称别名（民诉法、刑诉法、证据规定…）—— 律师口语里的简称要能查到
+    aliased = A.apply_aliases(conn, verbose=False)
+    if aliased:
+        print(f"✓ 常用简称别名: +{aliased} 条")
+
     S.rebuild_fts(conn)
     S.log_import(conn, "seed", {
         "started_at": now_iso(), "finished_at": now_iso(),
@@ -351,6 +357,13 @@ def cmd_valid(args):
 def cmd_verify(args):
     conn = _conn(args)
     if args.text == "-":
+        # 管道输入要按 UTF-8 解码：Windows 下 sys.stdin 默认用控制台代码页
+        # （GBK），中文文本会解码失败。PYTHONIOENCODING 对已被重定向的管道
+        # 不生效，所以在读之前自己重新取一次 UTF-8 流。
+        try:
+            sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
         text = sys.stdin.read()
     else:
         with open(args.text, encoding="utf-8") as fh:

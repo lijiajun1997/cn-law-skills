@@ -17,6 +17,8 @@ whenToUse: >
 
 ## 交接
 
+> 这一段说清楚：这个场景接谁的东西、交什么出去，避免两个场景做同一件事或互相等。
+
 | 方向 | 内容 |
 |---|---|
 | **接自** | 任务分配（合伙人或主办律师）给出的问题 |
@@ -150,8 +152,8 @@ whenToUse: >
 
 ## 第七步：引用防幻觉
 
-```bash
-python scripts/practice_tools.py citation-guard --text answer.md --as-of 2026-12-26
+```
+law_verify(text="<待查引用的正文>", asOf="2026-12-26")
 ```
 
 检测四类：`FABRICATED_CITATION`（P0）· `MISQUOTED_TEXT`（P0）·

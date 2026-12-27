@@ -12,13 +12,15 @@ argument-hint: "[资料包路径 + 案由 + 我方地位 + 举证期限]"
 whenToUse: >
   用户手上有一堆杂乱材料（合同、聊天记录、银行流水、票据、照片、录音、扫描件），
   需要变成能提交法院的证据体系时使用。先确认我方地位与举证期限，
-  再按「清点 → 定性 → 映射 → 成文 → 校验」推进。
+  再按「清点 → 定性 → 映射 → 成文 → 检查」推进。
 ---
 
 # cn-law-evidence —— 证据整理与举证
 
 
 ## 交接
+
+> 这一段说清楚：这个场景接谁的东西、交什么出去，避免两个场景做同一件事或互相等。
 
 | 方向 | 内容 |
 |---|---|
@@ -35,7 +37,7 @@ whenToUse: >
 
 **把材料变成能交出去的证据体系，不替律师判断证据能不能用。**
 
-工具做的是确定的活：清点、解析、摘要、标签、分类、编号、排版、校验。
+工具做的是确定的活：清点、解析、摘要、标签、分类、编号、排版、检查。
 律师做的是判断：这份材料证明什么、证明力如何、要不要提交、怎么补强。
 
 > **摘要一律抽取式**（原文取句），不生成式 —— 证据材料的内容不能被"概括"改写。
@@ -48,14 +50,14 @@ whenToUse: >
 |---|---|---|---|
 | **提交法院/** | 法院 | 证据清单、证据册封面与目录、质证意见 | 只用法定要素。**不得出现**风险等级、证明力评语、待办、缺口、工具提示 |
 | **交付客户/** | 当事人 | 补充材料清单 | 只列要什么材料、要不要原件。**不得出现**内部评估与工作安排 |
-| **内部工作底稿/** | 自己和团队 | 证据目录、证明对象定稿表、原件保管台账、要件-证据-缺口表 | 什么都能写：风险等级、证明力分档、三性初判、待办、缺口 |
+| **内部内部记录/** | 自己和团队 | 证据目录、证明对象定稿表、原件保管台账、要件-证据-缺口表 | 什么都能写：风险等级、证明力分档、三性初步判断、待办、缺口 |
 
 **为什么必须分开**：对外文书里的每一句话都是对己方不利的自认。
 在证据清单上写「该证据证明力弱」，等于替对方律师写质证意见；
 在给客户的清单上写「缺口」，等于承认代理工作没做完还没打算补。
 
 > **「证明力」这个词是例外** —— 质证意见里的「关联性及证明力」是法定质证用语，
-> 可以出现在对外文书里。禁的是**内部评价结论**（如"证明力弱""风险 R-A"），不是这个词。
+> 可以出现在对外文书里。禁的是**内部评价结论**（如"证明力弱""风险 高风险"），不是这个词。
 
 ---
 
@@ -75,8 +77,8 @@ whenToUse: >
 
 ## 第一步：资料包清点（inventory）
 
-```bash
-python scripts/evidence_tools.py inventory --root <资料包目录> --out <工作目录>
+```
+law_evidence(action="inventory", root="<资料包目录>", out="<工作目录>")
 ```
 
 产出：
@@ -117,9 +119,9 @@ Excel（openpyxl）、纯文本（自动识别 GB18030 等中文编码）、压�
 
 拿到 OCR 文本后回填：
 
-```bash
-python scripts/evidence_tools.py ocr-inbox --index <工作目录>/evidence_index.json \
-    --ocr <ocr结果.json>
+```
+law_evidence(action="ocr", index="<工作目录>/evidence_index.json",
+             ocr="<ocr结果.json>")
 ```
 
 `<ocr结果.json>` 格式：`{"相对路径": "识别出的文本"}`（路径可用相对路径或文件名）。
@@ -133,12 +135,12 @@ python scripts/evidence_tools.py ocr-inbox --index <工作目录>/evidence_index
 
 ## 第三步：证据定性与分类（classify）
 
-```bash
-python scripts/evidence_tools.py classify --index <工作目录>/evidence_index.json
+```
+law_evidence(action="classify", index="<工作目录>/evidence_index.json")
 ```
 
 产出 `evidence_classified.csv`：八类法定证据种类、载体形式、原件要求、
-**风险等级**（R-A 高 / R-B 中 / R-C 低）、风险说明、处理建议。
+**风险等级**（高 / 中 / 低）、风险说明、处理建议。
 分级定义与处置要求见 `references/evidence-taxonomy.md` 第七节。
 
 定性规则与风险判据 → 读 `references/evidence-taxonomy.md`：
@@ -156,9 +158,9 @@ python scripts/evidence_tools.py classify --index <工作目录>/evidence_index.
 
 ## 第四步：要件映射与缺口（map）
 
-```bash
-python scripts/evidence_tools.py map --index <工作目录>/evidence_index.json \
-    --elements <要件表.csv>
+```
+law_evidence(action="map", index="<工作目录>/evidence_index.json",
+             elements="<要件表.csv>")
 ```
 
 要件表 CSV 表头：
@@ -185,11 +187,12 @@ python scripts/evidence_tools.py map --index <工作目录>/evidence_index.json 
 
 ## 第五步：成果生成（build）
 
-```bash
-python scripts/evidence_tools.py build --index <工作目录>/evidence_index.json \
-    --out <成果目录> --case "（2026）京0105民初12345号" \
-    --party "原告 北京某某科技有限公司" \
-    --plaintiff "北京某某科技有限公司" --defendant "上海某某贸易有限公司"
+```
+law_evidence(action="build", index="<工作目录>/evidence_index.json",
+             out="<成果目录>", case_="（2026）京0105民初12345号",
+             party="原告 北京某某科技有限公司",
+             plaintiff="北京某某科技有限公司",
+             defendant="上海某某贸易有限公司")
 ```
 
 产出**三个目录**，按收件人分开：
@@ -198,7 +201,7 @@ python scripts/evidence_tools.py build --index <工作目录>/evidence_index.jso
 成果/
 ├── 提交法院/          证据清单.csv  证据清单.md  证据册封面.md  证据册目录.md  质证意见.md
 ├── 交付客户/          补充材料清单.md
-└── 内部工作底稿/      证据目录.csv  证明对象定稿表.csv  原件保管台账.csv  要件证据缺口表.csv
+└── 内部内部记录/      证据目录.csv  证明对象定稿表.csv  原件保管台账.csv  要件证据缺口表.csv
 ```
 
 | 文件 | 层 | 用途 |
@@ -207,7 +210,7 @@ python scripts/evidence_tools.py build --index <工作目录>/evidence_index.jso
 | `证据册封面.md` / `证据册目录.md` | 提交法院 | 案号、当事人、册次、总页数；证据编号 ↔ 页码对照 |
 | `质证意见.md` | 提交法院 | 对**对方**证据的**空白结构**（真实性→合法性→关联性及证明力→证明目的），逐项填 |
 | `补充材料清单.md` | 交付客户 | 从缺口表生成，向当事人调取材料。只列材料、份数、是否必需 |
-| `证据目录.csv` | 内部 | 多来源、形成时间、载体、证据种类、三性初判、证明力、风险、待办、风险等级 |
+| `证据目录.csv` | 内部 | 多来源、形成时间、载体、证据种类、三性初步判断、证明力、风险、待办、风险等级 |
 | `证明对象定稿表.csv` | 内部 | 草拟证明对象 → 定稿 + 原件核对情况 + 核对人 |
 | `原件保管台账.csv` | 内部 | 原件持有人、借出与归还签收 |
 | `要件证据缺口表.csv` | 内部 | 要件 → 待证事实 → 证据 → 覆盖度 → 缺口 → 补强建议 |
@@ -220,7 +223,7 @@ python scripts/evidence_tools.py build --index <工作目录>/evidence_index.jso
 编号、名称、来源、证明对象、页码；签名盖章、注明提交日期；**按对方当事人人数提交副本**。
 
 > **证据名称不写扩展名**（「采购合同」不是「采购合同.txt」）。
-> **风险等级用 R-A / R-B / R-C** —— R-A 提交前必须处置完，处置不了书面告知委托人。
+> **风险等级用 高 / 中 / 低** —— 高风险 提交前必须处置完，处置不了书面告知委托人。
 > **页码以实际装订后的连续页码为准** —— 工具给的是按文件页数估算的。
 > **证明对象必须逐条定稿** —— 工具给的是按分类草拟的短语，不是断言。
 
@@ -232,27 +235,27 @@ python scripts/evidence_tools.py build --index <工作目录>/evidence_index.jso
 
 ---
 
-## 第六步：交付前校验（check）
+## 第六步：交付前检查（check）
 
-```bash
-python scripts/evidence_tools.py check --index <工作目录>/evidence_index.json \
-    --manifest <成果目录>/证据清单.csv
+```
+law_evidence(action="check", index="<工作目录>/evidence_index.json",
+             manifest="<成果目录>/证据清单.csv")
 ```
 
-校验两件事：
+检查两件事：
 
 **① 清单本身**：与索引一一对应、页码连续无断裂、必备字段齐全、
 有无待 OCR、有无重复件、有无分类待定、有无高风险项。
 
 **② 对外泄漏**：扫描 `提交法院/` 与 `交付客户/` 两个目录，
-看有没有内部标记漏进去（风险等级 R-A/R-B/R-C、风险点、三性初判、待办、
+看有没有内部标记漏进去（风险等级 高/中/低、风险点、三性初步判断、待办、
 缺口、补强建议、需 OCR、待核验、草拟、分类待定、工具痕迹）。
 
 **有问题时退出码为 1。** `⚠` 是提示（需人工确认），`✗` 是问题（必须解决）。
 
-```bash
-python scripts/evidence_tools.py check --index <工作目录>/evidence_index.json \
-    --manifest <成果目录>/提交法院/证据清单.csv
+```
+law_evidence(action="check", index="<工作目录>/evidence_index.json",
+             manifest="<成果目录>/提交法院/证据清单.csv")
 ```
 
 > 目录名会按约定自动推断，一般不用手动传 `--external`。
@@ -269,5 +272,5 @@ python scripts/evidence_tools.py check --index <工作目录>/evidence_index.jso
 - ❌ **不检索案例/裁判文书** —— 明说做不到，建议商业案例库
 - ❌ **不核验主体工商信息** —— 走「当事人提供 → 律师线下核实 → 记录核验方式」
 - ❌ **不代写质证结论** —— 只给空白结构，结论归律师
-- ❌ **不把内部评价写进对外文书** —— 风险等级、证明力评语、待办、缺口一律留在内部工作底稿
+- ❌ **不把内部评价写进对外文书** —— 风险等级、证明力评语、待办、缺口一律留在内部内部记录
 - ❌ **不写死条号** —— 全部经 `cn-law-corpus` 核验

@@ -208,15 +208,27 @@ def resolve_doc(conn: sqlite3.Connection, name: str) -> list[dict]:
         (norm, name, name)).fetchall()
     if rows:
         return [dict(r) for r in rows]
-    # 别名/简称命中
+    # 别名/简称命中 —— 精确命中优先。
+    # 「合同法」必须指向《合同法》而不是《劳动合同法》：模糊 LIKE 会把
+    # 「劳动合同法」也捞出来，而 source_registry 的 priority 排序并不保证
+    # 简称排在前面。先单独取精确命中，没有再退回模糊。
     rows = conn.execute(
         """SELECT d.*, s.priority, s.robots_policy, s.license_note
            FROM doc_alias a
            JOIN doc d ON d.doc_id = a.doc_id
            LEFT JOIN source_registry s ON s.source_id = d.source_id
-           WHERE a.alias_norm = ? OR a.alias_norm LIKE ?
+           WHERE a.alias_norm = ?
            ORDER BY s.priority ASC""",
-        (norm, f"%{norm}%")).fetchall()
+        (norm,)).fetchall()
+    if not rows:
+        rows = conn.execute(
+            """SELECT d.*, s.priority, s.robots_policy, s.license_note
+               FROM doc_alias a
+               JOIN doc d ON d.doc_id = a.doc_id
+               LEFT JOIN source_registry s ON s.source_id = d.source_id
+               WHERE a.alias_norm LIKE ?
+               ORDER BY s.priority ASC""",
+            (f"%{norm}%",)).fetchall()
     if rows:
         out, seen = [], set()
         for r in rows:

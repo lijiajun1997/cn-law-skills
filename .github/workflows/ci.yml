@@ -59,6 +59,20 @@ jobs:
       - name: 条号归一化单测
         run: python assets/cn-law-corpus/tests/test_normalize.py
 
+      - name: 证据工具自检
+        run: python tools/tests/test_evidence_tools.py
+
+      - name: 语料层自检（Node 与 Python 结果一致）
+        run: |
+          if [ -f assets/cn-law-corpus/data/corpus.db ]; then
+            node tools/tests/test_corpus.mjs
+          else
+            echo "语料库未建立，跳过（不影响本包结构检查）"
+          fi
+
+      - name: 工具层自检
+        run: node tools/tests/test_tools.mjs
+
   package:
     name: 打包
     needs: verify

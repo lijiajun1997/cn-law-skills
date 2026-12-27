@@ -32,30 +32,53 @@ whenToUse: >
 **案例检索明确不在本 skill 能力范围内。** 遇到"找判例/类案"的需求，如实告知用户本 skill
 不提供，并指出应使用商业案例库（北大法宝 / 威科先行 / 元典等）或自行检索裁判文书网。
 
-## 快速开始
+## 怎么用（直接调用工具，不要自己跑命令）
+
+**这几个工具是现成的，直接调，不要先去找解释器、找脚本、拼命令行参数。**
+
+| 要做的事 | 调用 | 一次给全 |
+|---|---|---|
+| 按关键词找法条 | `law_search(query, limit?)` | 如 `query="违约金 过分高于"` |
+| 按法规名+条号取原文 | `law_lookup(doc, article, asOf?)` | 如 `doc="民法典", article="585"` |
+| 检查一段分析里的引用有没有错 | `law_verify(text, asOf?)` | 整段文字贴进去 |
+| 查本地库规模、简称对照、某条的修改历史 | `law_status(action, doc?, article?)` | `action="stats"/"resolve"/"history"/"sources"` |
+
+**调 `law_lookup` 前不必先 `law_search`** —— `doc` 可以直接写简称
+（「民诉法」「刑诉法」「证据规定」「劳动合同法」都能认），条号写
+`585`、`第585条`、`第五百八十五条`、`第二十三条之一` 都认。
+
+调用例子：
+
+```
+law_lookup(doc="民法典", article="第五百八十五条")
+→ 原文、效力状态（现行有效/已废止/尚未生效）、生效日期、来源链接
+
+law_search(query="定金不得超过主合同标的额的百分之二十")
+→ 命中条文；近似命中会标 matchRatio
+
+law_verify(text="根据《中华人民共和国民法典》第五百八十五条……")
+→ P0（假引法条、篡改引文）/ P1（缺引用支撑）两级问题清单
+```
+
+### 什么时候才需要手动跑命令
+
+只有这几种情况：
 
 ```bash
-# 1) 初始化数据库
-python scripts/cnlaw.py init
-
-# 2) 建库
-#    从 GitHub 仓库安装 → 随包 seed 已在，开箱即用：
+# 1) 语料库还没建（工具会报 "本地法条库尚未建立"）
+#    从 GitHub 仓库安装 → 随包 seed 已在，一步建库：
 python scripts/cnlaw.py seed
-
 #    从 npm 安装 → 包内不含 55.7 MB seed，改从公开镜像导入：
-#    python scripts/cnlaw.py import --source thuboran-china-law-mcp --from ./thuboran_laws.db
-#    python scripts/cnlaw.py import --source whthomas-china-laws --from ./whthomas_md
+python scripts/cnlaw.py import --source thuboran-china-law-mcp --from ./thuboran_laws.db
+python scripts/cnlaw.py import --source whthomas-china-laws --from ./whthomas_md
 
-# 3) 查看数据源（每个源都标注了 robots 策略与获取方式）
+# 2) 想扩充语料
+python scripts/fetch_whthomas.py --out /tmp/wh --paths whthomas_paths.txt \
+  --cats "地方性法规" --limit 3000
+python scripts/cnlaw.py import --source whthomas-china-laws --from /tmp/wh
+
+# 3) 想看数据源出处与许可
 python scripts/cnlaw.py sources
-
-# 4) 检索
-python scripts/cnlaw.py search "违约金"
-python scripts/cnlaw.py get 民法典 第585条
-python scripts/cnlaw.py valid 民法典 第585条 --date 2026-12-26
-
-# 5) 核验一段法律分析里的引用
-python scripts/cnlaw.py verify --text answer.md --as-of 2026-12-26
 ```
 
 > **语料来源取决于安装方式**：从 GitHub 仓库安装时随包带

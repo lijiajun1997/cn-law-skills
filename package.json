@@ -27,6 +27,7 @@
   "icon": "./icon.svg",
   "files": [
     "index.js",
+    "lib",
     "cordis.patch.yml",
     "icon.svg",
     "locale/*.json",
@@ -80,6 +81,7 @@
   },
   "scripts": {
     "verify": "node tools/verify-bundle.mjs",
+    "test": "node tools/tests/test_corpus.mjs && node tools/tests/test_tools.mjs",
     "registry": "python tools/build-registry.py",
     "registry:check": "python tools/build-registry.py --check"
   }

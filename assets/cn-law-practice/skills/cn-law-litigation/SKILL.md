@@ -18,6 +18,8 @@ whenToUse: >
 
 ## 交接
 
+> 这一段说清楚：这个场景接谁的东西、交什么出去，避免两个场景做同一件事或互相等。
+
 | 方向 | 内容 |
 |---|---|
 | **接自** | 案由与事实材料（卷宗）；必要时先经 `cn-law-research` |
@@ -42,7 +44,7 @@ whenToUse: >
 
 ## 第二步：程序性审查（先于实体）
 
-**程序八大家族路由表 + 易混淆消歧** → 读 `references/litigation-procedure-routing.md`。
+**程序八大家族分流表 + 易混淆消歧** → 读 `references/litigation-procedure-routing.md`。
 先定程序家族（诉前准备 / 一审 / 二审 / 再审 / 执行 / 特殊程序），再取对应规范。
 
 | 检查项 | 关键点 |
@@ -60,7 +62,7 @@ whenToUse: >
 
 按 `skills/cn-law-core` 的三段式要件树（产生 → 消灭 → 行使）构建。
 
-**八类请求权的要素式要件树模板** → 读 `references/claim-elements.md`：
+**八类请求权的要件分解模板** → 读 `references/claim-elements.md`：
 原给付 / 违约损害赔偿 / 合同解除后返还 / 缔约过失 / 过错侵权（三种审查框架）/
 物权返还 / 不当得利 / 无因管理。
 
@@ -103,14 +105,14 @@ whenToUse: >
 > 本 skill 负责要件与请求权基础。两边的结论不重复定，一处定一处用。
 
 配套参考：
-- 证据定性、证明力分档、风险标注（R-A/R-B/R-C）→ `references/evidence-taxonomy.md`
+- 证据定性、证明力分档、风险标注（高/中/低）→ `references/evidence-taxonomy.md`
 - 证据清单与目录格式、证据册装订、质证意见格式 → `references/evidence-deliverables.md`
 - 电子数据取证与质证专项 → `references/evidence-electronic.md`
 
 ## 第六步：期限计算
 
-```bash
-python scripts/deadline.py --from 2026-01-01 --days 15 --skip-holidays
+```
+law_calc(action="deadline", baseDate="2026-01-01", days=15, rule="工作日")
 ```
 
 常见红线：
@@ -127,9 +129,9 @@ python scripts/deadline.py --from 2026-01-01 --days 15 --skip-holidays
 > ⚠ 上表条号须经 `cn-law-corpus` 核验。不同年份修正会改条号
 > （如《执行程序若干问题的解释》内部条号未随民诉法 2023 修正同步更新）。
 
-## 第七步：交付物
+## 第七步：成果
 
-| 阶段 | 交付物 |
+| 阶段 | 成果 |
 |---|---|
 | 答辩 | 答辩状 + 证据目录 + 质证意见 + 主体资格材料清单 |
 | 开庭 | 代理词 + 庭审提纲 + 质证提纲 + 询问提纲 |

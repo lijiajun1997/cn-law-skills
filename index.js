@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { isAbsolute, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BUNDLED_SKILL_RANK } from "@deepseek-ai/dsh-skill";
+import { registerTools } from "./lib/tools.js";
 
 /**
  * cn-law-skills —— 中国大陆法 / 域外法技能包。
@@ -28,8 +29,8 @@ const PROVIDER_NAME = "cn-law";
 /** Cordis 插件名。 */
 const name = "cn-law-skills";
 
-/** 依赖的 service。 */
-const inject = ["skills"];
+/** 依赖的 service：技能注册 + 工具注册。 */
+const inject = ["skills", "tools"];
 
 /** 去掉 SKILL.md 的 frontmatter，返回正文。 */
 function stripFrontmatter(raw, path) {
@@ -47,6 +48,10 @@ function stripFrontmatter(raw, path) {
  */
 function apply(ctx) {
 	const reported = new Map();
+
+	// 工具层：把确定性能力做成 Agent 可直接调用的工具，
+	// 免去「找解释器 → 找脚本 → 拼参数」这几轮环境考古。
+	registerTools(ctx);
 
 	async function readRegistry(signal) {
 		const raw = await readFile(REGISTRY_PATH, { encoding: "utf8", signal });

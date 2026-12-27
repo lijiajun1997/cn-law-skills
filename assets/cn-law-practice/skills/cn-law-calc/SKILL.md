@@ -17,6 +17,8 @@ whenToUse: >
 
 ## 交接
 
+> 这一段说清楚：这个场景接谁的东西、交什么出去，避免两个场景做同一件事或互相等。
+
 | 方向 | 内容 |
 |---|---|
 | **接自** | `cn-law-evidence`（金额类证据已定位）＋ `cn-law-litigation` / `cn-law-contract`（已确定计算对象与关键参数） |
@@ -37,9 +39,9 @@ whenToUse: >
 ### 通用入口
 
 ```bash
-python scripts/practice_tools.py interest --principal 100000 --rate 0.04 \
-    --from 2026-01-01 --to 2026-12-31
-python scripts/practice_tools.py deadline --from 2026-01-01 --days 15 --skip-holidays
+law_calc(action="interest", principal=100000, rate=0.04,
+         from="2026-01-01", to="2026-12-31")
+law_calc(action="deadline", baseDate="2026-01-01", days=15, rule="工作日")
 ```
 
 ### 利息计算口径（须按案件类型选对）
@@ -75,14 +77,14 @@ python scripts/practice_tools.py deadline --from 2026-01-01 --days 15 --skip-hol
 
 **单个期限的精确计算**：
 
-```bash
-python scripts/practice_tools.py deadline --from 2026-01-01 --days 15 --skip-holidays
+```
+law_calc(action="deadline", baseDate="2026-01-01", days=15, rule="工作日")
 ```
 
 **多个案件在办的期限统筹**（合伙人每天开工第一件事）：
 
-```bash
-python scripts/practice_tools.py ledger --file 台账.csv
+```
+law_calc(action="ledger", file="<台账 CSV 路径>")
 ```
 
 台账格式、各期限类型的起算点与逾期后果 → 读 `references/matter-deadline-ledger.md`。
@@ -90,8 +92,8 @@ python scripts/practice_tools.py ledger --file 台账.csv
 > **顺序**：先用 `deadline` 算出精确届满日 → 写进台账 → 再用 `ledger` 看紧急度。
 > 台账里的日期应当是 `deadline` 算出来的结果，不能反过来。
 
-```bash
-python scripts/practice_tools.py deadline --from 2026-01-01 --days 15 --skip-holidays
+```
+law_calc(action="deadline", baseDate="2026-01-01", days=15, rule="工作日")
 ```
 
 规则：

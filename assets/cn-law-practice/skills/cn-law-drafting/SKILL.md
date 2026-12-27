@@ -4,12 +4,12 @@ description: >
  法律文书写作（起诉状、答辩状、法律意见书、代理词、合同、函件）。
  用户需要起草或修改法律文书时触发。
  适用场景：按文种选择骨架与格式、填充案件事实与法律依据、Word 排版合规、
- 文书质量自检、交付前完整性门禁。
+ 文书质量自检、交付前完整性检查。
  文书的条号依据须经 cn-law-corpus 核验；格式参数需按实际受理法院模板复核。
 argument-hint: "[文种 + 案件事实 + 立场]"
 whenToUse: >
  用户要求"写一份起诉状/答辩状/意见书/代理词"或修改已有文书时使用。
- 先定文种与立场，再套骨架，最后过门禁。
+ 先定文种与立场，再套骨架，最后过交付前检查。
 ---
 
 # cn-law-drafting —— 法律文书写作
@@ -17,11 +17,13 @@ whenToUse: >
 
 ## 交接
 
+> 这一段说清楚：这个场景接谁的东西、交什么出去，避免两个场景做同一件事或互相等。
+
 | 方向 | 内容 |
 |---|---|
 | **接自** | `cn-law-evidence`（证据清单与目录已定）＋ `cn-law-research` / `cn-law-contract` / `cn-law-litigation` / `cn-law-calc` 的结论 |
 | **接什么** | 文种 ＋ 立场 ＋ 已确认的结论、金额、依据 |
-| **交给** | 交付前门禁（`scripts/practice_tools.py gate`）→ 合伙人复核 → 客户 |
+| **交给** | 交付前检查（`scripts/practice_tools.py gate`）→ 合伙人复核 → 客户 |
 | **交什么** | 文书成稿 ＋ 依据清单 ＋ 未决事项说明 |
 
 > **本 skill 只负责把已定的结论写成文书，不在成稿阶段改结论。**
@@ -97,11 +99,11 @@ whenToUse: >
 
 规范与十条禁止事项见 `skills/cn-law-core/SKILL.md` 第四节。
 
-**诉讼文书的具体参数与校验项** → 读 `references/litigation-doc-format.md`：
-字号/行距/缩进/对齐/落款/日期/称谓的完整规范 + **V1–V12 校验项**
+**诉讼文书的具体参数与检查项** → 读 `references/litigation-doc-format.md`：
+字号/行距/缩进/对齐/落款/日期/称谓的完整规范 + **V1–V12 检查项**
 + Markdown 侧 R1–R10 / S1–S6 规则。
 
-机器校验（零第三方依赖，直接解析 `word/document.xml`）：
+机器检查（零第三方依赖，直接解析 `word/document.xml`）：
 
 ```bash
 python scripts/doc_format_checks.py --help
@@ -109,7 +111,7 @@ python scripts/doc_format_checks.py --mode docx 出稿.docx
 python scripts/doc_format_checks.py --mode markdown 出稿.md
 ```
 
-输出 JSON / 可读报告 + 退出码：`0` 通过 · `1` 有问题 · `2` 校验失败 · `3` 依赖或文件缺失。
+输出 JSON / 可读报告 + 退出码：`0` 通过 · `1` 有问题 · `2` 检查失败 · `3` 依赖或文件缺失。
 
 > 缺 `python-docx` 时该脚本**用标准库直接解析 docx 的 XML**，不会静默跳过；
 > 文件不存在 / 非合法 ZIP / 缺 `word/document.xml` 一律退出码 3 并说明原因。
@@ -118,10 +120,10 @@ python scripts/doc_format_checks.py --mode markdown 出稿.md
 但会被 V7 当正文检查而失败；**V8 对紧邻标题的第一个当事人板块敏感**。
 详见 `references/litigation-doc-format.md` §7 / §13.2。
 
-## 第五步：交付前门禁
+## 第五步：交付前检查
 
-```bash
-python scripts/practice_tools.py gate --file 交付物.md
+```
+law_review(text="<成果全文>")
 ```
 
 检查：
@@ -130,11 +132,11 @@ python scripts/practice_tools.py gate --file 交付物.md
 3. 事实与论证分列，论证字段为 `pending_drafting` 或已人工起草
 4. 重大风险在摘要中可见（不静默降级）
 5. 法域声明存在
-6. 免责声明存在（对外交付物）
+6. 免责声明存在（对外成果）
 
 ## 第六步：明确不做
 
 - ❌ 不自动填论证 —— 论证字段留 `pending_drafting`
 - ❌ 不写死条号
 - ❌ 不给"建议起诉""建议上诉"的结论（给利弊与风险）
-- ❌ 不代替律师排版定稿（提供校验结果，最终版式由律师确认）
+- ❌ 不代替律师排版定稿（提供检查结果，最终版式由律师确认）
