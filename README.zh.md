@@ -105,6 +105,11 @@ python assets/cn-law-practice/scripts/doc_format_checks.py --mode docx 出稿.do
 python assets/cn-law-corpus/scripts/cnlaw.py seed
 ```
 
+> 语料库建好后，插件激活时会自动把 corpus.db 播种到持久缓存
+> （`DSH_HOME\cn-law-corpus-cache\`）。之后重装/升级插件，新一代目录
+> 缺语料时会自动从缓存恢复，无需重建；首次安装（缓存也为空）才需要
+> 上面的命令。
+
 ---
 
 ## 不覆盖什么

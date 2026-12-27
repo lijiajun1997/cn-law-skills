@@ -1,6 +1,6 @@
 {
   "name": "cn-law-skills",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "中国大陆法与域外法一体化插件：法条检索核验、律师实务六场景、证据整理举证、跨会话案件工作台与团队分工、确定性计算与文书检查。随包附带 2,220 部法规 / 75,444 条法条语料，全部离线可用，不联网、不订阅数据库、不需要 API Key。",
   "keywords": [
     "deepseek-harness",
@@ -80,7 +80,7 @@
   },
   "engines": {
     "node": ">=22.13.0",
-    "dsh": "^0.3.0-rc.3"
+    "dsh": ">=0.3.0-rc"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.1.0 || ~4.2.0-alpha.2",

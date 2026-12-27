@@ -34,7 +34,9 @@ PLACEHOLDER_PATTERNS = [
     (r"待填", "待填"),
     (r"待补充", "待补充"),
     (r"\{\{[^}]+\}\}", "模板变量 {{...}}"),
-    (r"【[^】]{0,20}(?:填|补|略)[^】]{0,20}】", "方括号占位"),
+    # 任何【…】都视为占位候选——交付文书中方括号内容几乎总是待填项，
+    # 漏报（如【律师姓名】【日期】）的代价远高于误报。
+    (r"【[^】]{0,30}】", "方括号占位（确认已填写，或属模板结构标记）"),
     (r"（此处[^）]{0,20}）", "括号占位"),
     (r"\(\s*\.\.\.\s*\)", "省略号占位"),
 ]
@@ -70,7 +72,7 @@ def cmd_gate(args) -> int:
         for m in re.finditer(pat, text):
             line = text[:m.start()].count("\n") + 1
             issues.append({"level": "P0", "type": "PLACEHOLDER",
-                           "detail": f"第 {line} 行有占位残留：{label}",
+                           "detail": f"第 {line} 行占位残留：{m.group(0)}（{label}）",
                            "pos": m.start()})
 
     # 2) 条文引用必须有来源标签
@@ -102,9 +104,20 @@ def cmd_gate(args) -> int:
                        "detail": "缺少免责声明", "pos": 0})
 
     # 6) 未标注的事实断言（法律断言词所在句无引用也无来源标签）
+    #    否定式（不构成/未构成/不视为…）不算断言——免责声明等元语句不应误报。
+    claim_keywords = ("应当", "不得", "有权", "构成", "无效", "视为", "承担", "必须")
+
+    def _affirmative_claim(sentence: str) -> bool:
+        for kw in claim_keywords:
+            for m in re.finditer(re.escape(kw), sentence):
+                prev = sentence[m.start() - 1: m.start()]
+                if prev not in ("不", "未", "无"):
+                    return True
+        return False
+
     for sent_match in re.finditer(r"[^。；\n]*[，。；\n][^。；\n]*", text):
         s = sent_match.group(0)
-        if not re.search(r"(应当|不得|有权|构成|无效|视为|承担|必须)", s):
+        if not _affirmative_claim(s):
             continue
         if re.search(r"\[(已核验|待核验|材料缺口)[^\]]*\]", s):
             continue
@@ -150,29 +163,44 @@ def _load_holidays() -> set:
 
 
 def cmd_deadline(args) -> int:
-    """期间计算：起算日不计入；末日遇休假日顺延。"""
+    """期间计算：起算日不计入；末日遇非工作日顺延。
+
+    自然日模式（默认）：逐日计数所有日历日，末日遇周末或休假日顺延。
+    工作日模式（--skip-holidays）：跳过周末与休假日，只计工作日。
+    """
     start = _dt.date.fromisoformat(args.from_date)
-    holidays = _load_holidays() if args.skip_holidays else set()
+    business_mode = bool(args.skip_holidays)
+    holidays = _load_holidays() if business_mode else set()
+
+    def _is_nonbusiness(day: _dt.date) -> bool:
+        if day.weekday() >= 5:
+            return True
+        return day.isoformat() in holidays
 
     if args.days is not None:
-        # 自然日期间：起算日不计入，取第 N 日
+        # 期间计算：起算日不计入，取第 N 日。
+        # 自然日逐日计数；工作日跳过周末与休假日。
         d = start
         counted = 0
         while counted < args.days:
             d += _dt.timedelta(days=1)
-            if d.weekday() < 5 and d.isoformat() not in holidays:
-                counted += 1
+            if business_mode and _is_nonbusiness(d):
+                continue
+            counted += 1
         deadline = d
-        note = "按工作日计（跳过周末与休假日）"
+        note = ("按工作日计（跳过周末与休假日）" if business_mode
+                else "按自然日计（起算日不计入，逐日计数）")
     else:
         deadline = start
         note = "基准日"
 
-    # 末日遇休假日顺延
+    # 末日遇休假日顺延：自然日模式检查周末与已知假日；
+    # 工作日模式的届满日按构造即为工作日，无需顺延。
     extended = deadline
-    if deadline.weekday() >= 5 or deadline.isoformat() in holidays:
-        while extended.weekday() >= 5 or extended.isoformat() in holidays:
+    if not business_mode:
+        while _is_nonbusiness(extended):
             extended += _dt.timedelta(days=1)
+    if extended != deadline:
         note += f"；末日 {deadline} 遇休假日，顺延至 {extended}"
 
     days_left = (extended - _dt.date.today()).days
@@ -482,26 +510,28 @@ def cmd_ledger(args) -> int:
 
     if args.json:
         print(json.dumps(out, ensure_ascii=False, indent=2))
-    else:
-        if not items:
-            print("台账内没有有效期限项。")
-            return 0
-        n_over = sum(1 for x in items if x["level"] == "OVERDUE")
-        n_urg = sum(1 for x in items if x["level"] == "URGENT")
-        print(f"在办期限 {len(items)} 项（截至 {today}，临期线 {warn} 天）")
-        print(f"  已逾期 {n_over} · 临期 {n_urg}\n")
-        for x in items:
-            left = "—" if x["left"] is None else f"{x['left']} 天"
-            print(f"  [{LABEL[x['level']]:>3}] {x['date']}  剩余 {left:>6}  "
-                  f"{x['type']:<4} {x['item']}")
-            if x["case"]:
-                print(f"          案件：{x['case']}")
-            if x["hint"]:
-                print(f"          后果：{x['hint']}")
-            if x["note"]:
-                print(f"          备注：{x['note']}")
-        if n_over or n_urg:
-            print(f"\n⚠ {n_over + n_urg} 项需要立即处理。")
+        # JSON 模式恒以 0 退出：逾期状态由 JSON 内的 level 字段承载，
+        # 避免工具层把"有逾期项"误判为脚本错误。
+        return 0
+    if not items:
+        print("台账内没有有效期限项。")
+        return 0
+    n_over = sum(1 for x in items if x["level"] == "OVERDUE")
+    n_urg = sum(1 for x in items if x["level"] == "URGENT")
+    print(f"在办期限 {len(items)} 项（截至 {today}，临期线 {warn} 天）")
+    print(f"  已逾期 {n_over} · 临期 {n_urg}\n")
+    for x in items:
+        left = "—" if x["left"] is None else f"{x['left']} 天"
+        print(f"  [{LABEL[x['level']]:>3}] {x['date']}  剩余 {left:>6}  "
+              f"{x['type']:<4} {x['item']}")
+        if x["case"]:
+            print(f"          案件：{x['case']}")
+        if x["hint"]:
+            print(f"          后果：{x['hint']}")
+        if x["note"]:
+            print(f"          备注：{x['note']}")
+    if n_over or n_urg:
+        print(f"\n⚠ {n_over + n_urg} 项需要立即处理。")
     return 1 if any(x["level"] == "OVERDUE" for x in items) else 0
 
 

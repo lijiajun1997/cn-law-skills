@@ -117,6 +117,11 @@ python assets/cn-law-practice/scripts/doc_format_checks.py --mode docx draft.doc
 python assets/cn-law-corpus/scripts/cnlaw.py seed
 ```
 
+> Once the corpus database exists, plugin activation seeds `corpus.db` into a
+> persistent cache (`DSH_HOME\cn-law-corpus-cache\`). Reinstalling or upgrading
+> the plugin then restores the corpus automatically — the manual step above is
+> only needed on a first install (empty cache).
+
 ---
 
 ## What it does not cover

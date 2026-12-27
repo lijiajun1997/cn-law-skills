@@ -17,11 +17,14 @@
  */
 
 import { readFile } from "node:fs/promises";
-import { isAbsolute, join, sep } from "node:path";
+import { copyFileSync, existsSync, mkdirSync, statSync } from "node:fs";
+import { dirname, isAbsolute, join, sep } from "node:path";
+import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { BUNDLED_SKILL_RANK } from "@deepseek-ai/dsh-skill";
 
 import { registerTools } from "./lib/tools.js";
+import { CORPUS_DB } from "./lib/corpus.js";
 import { LawyerWorkbenchService } from "./workbench/lib/workbench.js";
 import { registerTools as registerWorkbenchTools } from "./workbench/lib/tools.js";
 import { registerSkills as registerWorkbenchSkills } from "./workbench/lib/skills.js";
@@ -39,6 +42,59 @@ const ASSETS_DIR = fileURLToPath(new URL("./assets/", import.meta.url));
 
 /** provider 名（出现在技能的 provider 字段里）。 */
 const PROVIDER_NAME = "cn-law";
+
+/**
+ * 语料库种子缓存目录（DSH_HOME 之下，跨插件重装/升级持久保存）。
+ * npm 包与 git 安装都不含 corpus.db（体积原因被排除在 files 白名单外），
+ * 重装后新一代目录的 data/ 是空的 —— 缓存让新一代激活时能自动恢复。
+ * @returns {string} 缓存目录绝对路径。
+ */
+function corpusCacheDir() {
+	const anchor = process.env.DSH_HOME || join(homedir(), ".dsh");
+	return join(anchor, "cn-law-corpus-cache");
+}
+
+/** 把非空 WAL 一并复制（SQLite 打开时自动重放，避免丢失已提交数据）。 */
+function copyWithWal(src, dst) {
+	copyFileSync(src, dst);
+	const wal = `${src}-wal`;
+	if (existsSync(wal) && statSync(wal).size > 0) copyFileSync(wal, `${dst}-wal`);
+}
+
+/**
+ * 语料库自愈（激活时同步执行，一次 114 MB 复制约 1–2 秒，仅在缺失时发生）：
+ * 1. 包内有 corpus.db 而缓存没有 → 写入缓存（一次性播种）；
+ * 2. 包内缺失而缓存有 → 复制回包内（重装/升级后自动修复）；
+ * 3. 两者皆无 → 记录可操作的修复指引。
+ * @param {object} logger - Cordis logger。
+ */
+function ensureCorpusSeed(logger) {
+	const cacheDir = corpusCacheDir();
+	const cacheDb = join(cacheDir, "corpus.db");
+	try {
+		if (existsSync(CORPUS_DB)) {
+			if (!existsSync(cacheDb)) {
+				mkdirSync(cacheDir, { recursive: true });
+				copyWithWal(CORPUS_DB, cacheDb);
+				logger?.info?.(`cn-law-skills: 已把法条语料种子写入缓存（${cacheDb}），重装后可自动恢复`);
+			}
+			return;
+		}
+		if (existsSync(cacheDb)) {
+			mkdirSync(dirname(CORPUS_DB), { recursive: true });
+			copyWithWal(cacheDb, CORPUS_DB);
+			logger?.info?.(`cn-law-skills: 法条语料已从缓存恢复（${CORPUS_DB}）`);
+			return;
+		}
+		logger?.warn?.(
+			`cn-law-skills: 缺少法条语料（${CORPUS_DB}），law_lookup / law_search / law_verify / law_review 暂不可用。\n`
+			+ `修复：把 corpus.db 放到 ${CORPUS_DB}（或 ${cacheDb}，下次激活自动复制）。\n`
+			+ `建库：在 assets/cn-law-corpus 目录运行 python scripts/cnlaw.py seed（需要 seed 数据，详见 cn-law-corpus 技能）。`,
+		);
+	} catch (error) {
+		logger?.warn?.(`cn-law-skills: 语料库自愈失败：${String(error)}`);
+	}
+}
 
 const FRONTMATTER = /^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/u;
 
@@ -141,6 +197,9 @@ function registerSkillProvider(ctx) {
  * @param {object} ctx - Cordis 上下文。
  */
 export function apply(ctx) {
+	// 语料库自愈：先确保 corpus.db 就位（播种/恢复），再注册工具
+	ensureCorpusSeed(ctx.logger);
+
 	// 法条工具：Agent 直接调用
 	registerTools(ctx);
 

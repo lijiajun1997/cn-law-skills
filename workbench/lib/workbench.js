@@ -1342,7 +1342,7 @@ export class LawyerWorkbenchService extends TypertRemoteService {
 			return { deadline: str(raw.deadline), rule, computedBy: 'practice_tools.py deadline', days, baseDate, scriptNote: note, caveat: `${note}；本地脚本仅按工作日跳过周末，未接入法定节假日与调休数据，因此不等同于法定期间计算。${caveats[0]}`, warnings: caveats };
 		}
 		const deadline = addDays(baseDate, days);
-		return { deadline, rule: '自然日', computedBy: 'workbench calendar arithmetic', days, baseDate, scriptNote: '', caveat: `按自然日直接相加（起算日 + ${days} 天）。未处理“期间开始的时和日不计算在内”、末日遇休假日顺延等规则；如需法定口径请人工核验。`, warnings: caveats };
+		return { deadline, rule: '自然日', computedBy: 'workbench calendar arithmetic', days, baseDate, scriptNote: '', caveat: `按自然日直接相加（起算日 + ${days} 天；起算当日不计入）。末日遇周末或法定节假日的顺延未自动处理——届满日逢休假日时请按民法典第203条人工核验顺延。`, warnings: caveats };
 	}
 
 	async legalLookup(store, request, meta, save = false) {

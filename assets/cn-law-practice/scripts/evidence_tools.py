@@ -673,7 +673,15 @@ def cmd_ocr_inbox(args):
 
     index["ocr_pending"] = sum(1 for e in index["entries"] if e["ocr_needed"])
     _write_text(idx_path, json.dumps(index, ensure_ascii=False, indent=2) + "\n")
-    print(f"✓ 已回填 {filled} 件；仍待 OCR {index['ocr_pending']} 件")
+    if args.json:
+        print(json.dumps({
+            "action": "ocr",
+            "filled": filled,
+            "pending": index["ocr_pending"],
+            "index": idx_path,
+        }, ensure_ascii=False, indent=2))
+    else:
+        print(f"✓ 已回填 {filled} 件；仍待 OCR {index['ocr_pending']} 件")
     return 0
 
 
@@ -786,10 +794,19 @@ def cmd_classify(args):
     counts = {}
     for e in index["entries"]:
         counts[e["risk"]] = counts.get(e["risk"], 0) + 1
-    print(f"✓ 已定性 {len(rows)} 件 → {os.path.join(outdir, 'evidence_classified.csv')}")
-    for lv in ("R-A", "R-B", "R-C"):
-        if counts.get(lv):
-            print(f"  风险 {lv}: {counts[lv]}")
+    if args.json:
+        print(json.dumps({
+            "action": "classify",
+            "count": len(rows),
+            "risk": counts,
+            "csv": os.path.join(outdir, "evidence_classified.csv"),
+            "index": os.path.join(outdir, "evidence_index.json"),
+        }, ensure_ascii=False, indent=2))
+    else:
+        print(f"✓ 已定性 {len(rows)} 件 → {os.path.join(outdir, 'evidence_classified.csv')}")
+        for lv in ("R-A", "R-B", "R-C"):
+            if counts.get(lv):
+                print(f"  风险 {lv}: {counts[lv]}")
     return 0
 
 
@@ -857,10 +874,18 @@ def cmd_map(args):
 
     _write_csv(os.path.join(outdir, "evidence_gap.csv"), rows, GAP_FIELDS)
     miss = sum(1 for r in rows if r["状态"] == "缺失")
-    print(f"✓ 要件-证据-缺口表已生成：{os.path.join(outdir, 'evidence_gap.csv')}")
-    print(f"  要件 {len(rows)} 项，缺证 {miss} 项")
-    if miss:
-        print("  ⚠ 未处置缺口 > 0，不得宣称举证完成")
+    if args.json:
+        print(json.dumps({
+            "action": "map",
+            "elements": len(rows),
+            "missing": miss,
+            "csv": os.path.join(outdir, "evidence_gap.csv"),
+        }, ensure_ascii=False, indent=2))
+    else:
+        print(f"✓ 要件-证据-缺口表已生成：{os.path.join(outdir, 'evidence_gap.csv')}")
+        print(f"  要件 {len(rows)} 项，缺证 {miss} 项")
+        if miss:
+            print("  ⚠ 未处置缺口 > 0，不得宣称举证完成")
     return 0
 
 
@@ -1063,13 +1088,26 @@ def cmd_build(args):
         _write_csv(os.path.join(internal_dir, "要件证据缺口表.csv"), gap_rows,
                    GAP_FIELDS)
 
-    print(f"✓ 成果已生成 → {outdir}")
-    print(f"  提交法院/   证据清单.csv 证据清单.md 证据册封面.md 证据册目录.md 质证意见.md")
-    if gap_rows:
-        print(f"  交付客户/   补充材料清单.md")
-    print(f"  内部工作底稿/ 证据目录.csv 证明对象定稿表.csv 原件保管台账.csv"
-          + (" 要件证据缺口表.csv" if gap_rows else ""))
-    print(f"  证据 {len(manifest)} 份，共 {total_pages} 页")
+    generated = []
+    for _dp, _dns, fns in os.walk(outdir):
+        for fn in sorted(fns):
+            generated.append(os.path.relpath(os.path.join(_dp, fn), outdir).replace("\\", "/"))
+    if args.json:
+        print(json.dumps({
+            "action": "build",
+            "outdir": outdir,
+            "evidenceCount": len(manifest),
+            "pages": total_pages,
+            "files": generated,
+        }, ensure_ascii=False, indent=2))
+    else:
+        print(f"✓ 成果已生成 → {outdir}")
+        print(f"  提交法院/   证据清单.csv 证据清单.md 证据册封面.md 证据册目录.md 质证意见.md")
+        if gap_rows:
+            print(f"  交付客户/   补充材料清单.md")
+        print(f"  内部工作底稿/ 证据目录.csv 证明对象定稿表.csv 原件保管台账.csv"
+              + (" 要件证据缺口表.csv" if gap_rows else ""))
+        print(f"  证据 {len(manifest)} 份，共 {total_pages} 页")
     return 0
 
 
@@ -1183,6 +1221,16 @@ def cmd_check(args):
                             f"对外文件「{os.path.relpath(fp, d)}」出现内部标记"
                             f"「{mk}」×{n} —— 内部评价不得出现在提交法院/交付客户的文件里")
 
+    if args.json:
+        print(json.dumps({
+            "action": "check",
+            "ok": not problems,
+            "problems": problems,
+            "warnings": warns,
+            "manifestCount": len(manifest),
+            "indexCount": len(index["entries"]),
+        }, ensure_ascii=False, indent=2))
+        return 1 if problems else 0
     if problems:
         print("✗ 交付前校验不通过：")
         for p in problems:

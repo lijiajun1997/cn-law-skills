@@ -133,6 +133,79 @@ export function registerTools(ctx, service) {
 				reason: { type: 'string', description: '变更说明（可选）。' },
 				dir: { type: 'string', description: 'importDirectory：目录绝对路径，省略时使用项目 dir。' },
 				recursive: { type: 'boolean', description: 'importDirectory：是否递归（默认 true）。' },
+				limit: { type: 'integer', description: 'list：返回条数上限（1-300，默认 100）。' },
+				area: { type: 'string', description: 'list member：按专业领域过滤（PRACTICE_ARERES 之一）。' },
+				data: { type: 'object', additionalProperties: true, description: 'add 备用载体：把记录字段放在 data 对象内（与顶层字段等效；顶层字段优先）。宿主会过滤 schema 未声明的参数，实体字段已全部在下方声明，一般无需使用。' },
+				// ── 实体字段（add/update 使用）：宿主按 schema 过滤参数，未声明字段会被丢弃，必须逐一声明 ──
+				name: { type: 'string', description: 'party：当事人名称；member：成员姓名。' },
+				role: { type: 'string', description: 'party：委托人/对方当事人/共同原告/共同被告/第三人/代理人/联系人/法院/仲裁机构/鉴定人/证人/其他。member：合伙人/资深律师/执业律师/实习律师/律师助理/顾问/行政/其他。assignment：牵头合伙人/主办律师/协办律师/律师助理/复核律师/专家顾问。' },
+				kind: { type: 'string', description: 'party：自然人/法人/非法人组织/机构。note：会议纪要/庭审记录/沟通记录/办案思路/待办灵感/其他。link：法院公告/裁判文书/执行信息/工商信息/法规/其他。' },
+				contact: { type: 'string', description: 'party/member：联系方式。' },
+				address: { type: 'string', description: 'party：地址。' },
+				idNumber: { type: 'string', description: 'party：证件号码（读取时脱敏）。' },
+				note: { type: 'string', description: 'party/deadline/assignment：备注。' },
+				notes: { type: 'string', description: 'member：备注。' },
+				date: { type: 'string', description: 'event/time/note：日期 YYYY-MM-DD。' },
+				type: { type: 'string', description: 'event：立案/送达/举证/开庭/裁判/上诉/执行/沟通/会议/文书/检索/费用/状态变更/阶段变更/人员调配/资料/其他。' },
+				title: { type: 'string', description: 'event/task/deadline/doc/note/link：标题。' },
+				detail: { type: 'string', description: 'event/task：详情。' },
+				docIds: { type: 'array', items: { type: 'string' }, description: 'event：关联资料 id 列表。' },
+				assignee: { type: 'string', description: 'task：负责人。' },
+				due: { type: 'string', description: 'task：截止日期 YYYY-MM-DD。' },
+				priority: { type: 'string', enum: ['高', '中', '低'], description: 'task：优先级，默认中。' },
+				status: { type: 'string', description: 'task：待办/进行中/待确认/已完成/已取消。deadline：待办/已完成/已放弃。research：待核验/已核验/有争议。member：在职/试用/休假/已离职。assignment：在任/已结束。' },
+				dueDate: { type: 'string', description: 'deadline：届满日 YYYY-MM-DD（与 baseDate+days 二选一）。' },
+				baseDate: { type: 'string', description: 'deadline：起算日 YYYY-MM-DD。' },
+				baseEvent: { type: 'string', description: 'deadline：起算事件说明。' },
+				days: { type: 'integer', description: 'deadline：期间天数（配合 baseDate）。' },
+				rule: { type: 'string', enum: ['自然日', '工作日', '其他'], description: 'deadline：计算口径，默认自然日。' },
+				computedBy: { type: 'string', description: 'deadline：计算方式说明。' },
+				verified: { type: 'boolean', description: 'deadline：是否已人工核验。' },
+				remindDays: { type: 'array', items: { type: 'integer' }, description: 'deadline：提前提醒天数列表，默认 [7,3,1]。' },
+				docId: { type: 'string', description: 'deadline：关联资料 id。' },
+				category: { type: 'string', description: 'doc：资料分类。' },
+				path: { type: 'string', description: 'doc：文件路径。' },
+				version: { type: 'string', description: 'doc：版本号。' },
+				summary: { type: 'string', description: 'doc：摘要。' },
+				tags: { type: 'array', items: { type: 'string' }, description: 'doc/member：标签列表。' },
+				pages: { type: 'integer', description: 'doc：页数。' },
+				size: { type: 'integer', description: 'doc：文件大小（字节）。' },
+				mtime: { type: 'string', description: 'doc：文件修改时间。' },
+				evidence: { type: 'object', description: 'doc：证据元数据 {no, purpose, source, form, pages, objection, admitted}。' },
+				citations: { type: 'object', description: 'doc：引用核验信息 {verified, verifiedAt, tool, count}。' },
+				linkedTaskIds: { type: 'array', items: { type: 'string' }, description: 'doc：关联任务 id 列表。' },
+				confidentiality: { type: 'string', enum: ['公开', '内部', '秘密', '绝密'], description: 'doc：密级，默认内部。' },
+				content: { type: 'string', description: 'note：正文。' },
+				question: { type: 'string', description: 'research：研究问题。' },
+				method: { type: 'string', description: 'research：研究方法。' },
+				findings: { type: 'string', description: 'research：研究发现。' },
+				sources: { type: 'array', items: { type: 'string' }, description: 'research：来源列表。' },
+				articles: { type: 'array', items: { type: 'object' }, description: 'research：法条依据列表。' },
+				cases: { type: 'array', items: { type: 'object' }, description: 'research：类案列表。' },
+				confidence: { type: 'string', enum: ['高', '中', '低'], description: 'research：把握程度，默认中。' },
+				minutes: { type: 'integer', description: 'time：工时（分钟，>0）。' },
+				activity: { type: 'string', description: 'time：检索/起草/审查/会议/庭审/沟通/调查/其他。' },
+				description: { type: 'string', description: 'time：工作说明。' },
+				billable: { type: 'boolean', description: 'time：是否计费，默认 true。' },
+				url: { type: 'string', description: 'link：链接（http:// 或 https:// 开头）。' },
+				department: { type: 'string', description: 'member：部门。' },
+				employeeNo: { type: 'string', description: 'member：工号。' },
+				practiceYears: { type: 'number', description: 'member：执业年限。' },
+				capacityPct: { type: 'integer', description: 'member：产能百分比（0-100，默认 100）。' },
+				joinedAt: { type: 'string', description: 'member：入所日期。' },
+				office: { type: 'string', description: 'member：办公室。' },
+				email: { type: 'string', description: 'member：邮箱。' },
+				supervisorId: { type: 'string', description: 'member：指导律师 id。' },
+				languages: { type: 'array', items: { type: 'string' }, description: 'member：语言列表。' },
+				certificates: { type: 'array', items: { type: 'string' }, description: 'member：执业证书记录。' },
+				capabilities: { type: 'array', items: { type: 'object' }, description: 'member：能力画像 [{area, level 1-5, years, note}]。' },
+				strengths: { type: 'string', description: 'member：优势。' },
+				development: { type: 'string', description: 'member：待提升方面。' },
+				preferences: { type: 'string', description: 'member：工作偏好。' },
+				memberId: { type: 'string', description: 'assignment：成员 id。' },
+				allocationPct: { type: 'integer', description: 'assignment：投入百分比（1-100，默认 20）。' },
+				assignedAt: { type: 'string', description: 'assignment：分派日期。' },
+				endAt: { type: 'string', description: 'assignment：结束日期。' },
 			},
 		},
 		output: { schema: { type: 'object' }, render: textRender },
@@ -155,7 +228,10 @@ export function registerTools(ctx, service) {
 				return p;
 			};
 			if (action === 'add') {
-				let data = omit(args, ['action', 'entity', 'reason', 'patch']);
+				let data = omit(args, ['action', 'entity', 'reason', 'patch', 'data']);
+				if (args.data && typeof args.data === 'object' && !Array.isArray(args.data)) {
+					data = { ...args.data, ...data };
+				}
 				if (entity === 'member') data = { ...data };
 				else data = withMatter(data);
 				if (!['research', 'time', 'link', 'member'].includes(entity) && !data.matterId) fail('新增该记录需要 matterId，或先把当前会话绑定到一个项目。');
@@ -165,7 +241,10 @@ export function registerTools(ctx, service) {
 			}
 			if (action === 'update') {
 				if (typeof args.id !== 'string') fail('update 需要 id。');
-				const patch = args.patch && typeof args.patch === 'object' ? { ...args.patch } : omit(args, ['action', 'entity', 'id', 'reason', 'patch']);
+				let patch = args.patch && typeof args.patch === 'object' ? { ...args.patch } : omit(args, ['action', 'entity', 'id', 'reason', 'patch', 'data']);
+				if (args.data && typeof args.data === 'object' && !Array.isArray(args.data)) {
+					for (const [k, v] of Object.entries(args.data)) if (patch[k] === undefined) patch[k] = v;
+				}
 				if (Object.keys(patch).length === 0) fail('update 需要 patch。');
 				return service.dispatch(`${entity}.update`, { id: args.id, patch, reason: args.reason }, 'agent', sessionId);
 			}
