@@ -43,8 +43,8 @@ const ctx = {
 registerTools(ctx);
 
 console.log("① 工具注册");
-const expected = ["law_search", "law_lookup", "law_verify", "law_calc",
-	"law_status", "law_review", "law_evidence"];
+const expected = ["law_search", "law_outline", "law_lookup", "law_verify", "law_calc",
+	"law_status", "law_option_check", "law_review", "law_evidence"];
 for (const name of expected) {
 	check(`已注册 ${name}`, registered.has(name));
 }

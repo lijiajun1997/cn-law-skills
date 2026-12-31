@@ -1,6 +1,6 @@
 {
   "name": "cn-law-skills",
-  "version": "1.1.1",
+  "version": "1.5.0",
   "description": "中国大陆法与域外法一体化插件：法条检索核验、律师实务六场景、证据整理举证、跨会话案件工作台与团队分工、确定性计算与文书检查。随包附带 2,220 部法规 / 75,444 条法条语料，全部离线可用，不联网、不订阅数据库、不需要 API Key。",
   "keywords": [
     "deepseek-harness",
@@ -59,7 +59,8 @@
     "NOTICE.md",
     "CHANGELOG.md",
     "README.md",
-    "README.zh.md"
+    "README.zh.md",
+    "lib/run-tests.mjs"
   ],
   "dsh": {
     "bundle": {
@@ -116,10 +117,10 @@
     "url": "git+https://github.com/lijiajun1997/cn-law-skills.git"
   },
   "scripts": {
-    "verify": "node tools/verify-bundle.mjs",
-    "test": "node tools/tests/test_corpus.mjs && node tools/tests/test_tools.mjs && node tools/tests/test_workbench.mjs",
+    "verify": "node lib/run-tests.mjs bundle",
+    "test": "node lib/run-tests.mjs",
     "registry": "python tools/build-registry.py",
     "registry:check": "python tools/build-registry.py --check",
-    "check": "node tools/verify-bundle.mjs && node tools/tests/test_tools.mjs && node tools/tests/test_workbench.mjs"
+    "check": "node lib/run-tests.mjs"
   }
 }

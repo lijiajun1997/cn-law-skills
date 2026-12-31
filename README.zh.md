@@ -86,6 +86,8 @@ dsh plugin install ./cn-law-skills
 | 要做的事 | 调用 |
 |---|---|
 | 按关键词找法条 | `law_search(query, limit?)` |
+| 列出某部法规的章节目录 | `law_outline(doc)` |
+| 多选题：逐个选项查语料里有没有对应条文 | `law_option_check(options)` |
 | 按法规名+条号取原文 + 现行有效判定 | `law_lookup(doc, article, asOf?)` |
 | 检查一段分析里的引用有没有错 | `law_verify(text, asOf?)` |
 | 交付前检查（占位 / 缺来源标注 / 结论越界 / 缺声明） | `law_review(text)` |

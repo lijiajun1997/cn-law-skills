@@ -24,6 +24,48 @@ import { fileURLToPath } from "node:url";
 import { BUNDLED_SKILL_RANK } from "@deepseek-ai/dsh-skill";
 
 import { registerTools } from "./lib/tools.js";
+/**
+ * The network guard, in the plugin's own scope (not the preset's).
+ *
+ * The v19 run showed the model sending the question text to bing, baidu and
+ * sogou (7 web_fetch calls in 25 questions). Two problems: the case facts
+ * leave the machine (the skill's own rule 6 forbids it), and the evaluation
+ * stops measuring the corpus skill if the answer can be read online.
+ *
+ * The lawyer-assistant preset has had this guard all along, but it is scoped
+ * to that preset - and the evaluation profile does not use it. The corpus is
+ * offline on purpose: a legal question must not leave the machine.
+ *
+ * The guard's contract (the same as the preset's): return a string to refuse,
+ * undefined to allow. It has to cover the shell as well: the model fetched
+ * pages with `Invoke-WebRequest` inside pwsh, not only with web_fetch.
+ */
+const NETWORK_TOOL = /^(web_search|web_fetch|browser_|browser\.|mcp__|connector_subagent$|cua_|cua\.)/i;
+const SHELL_TOOL = /^(pwsh|powershell|bash|shell|terminal|run_shell)$/i;
+const NETWORK_COMMAND = /\b(?:Invoke-WebRequest|Invoke-RestMethod|iwr|irm|curl(?:\.exe)?|wget(?:\.exe)?|Start-BitsTransfer|ssh(?:\.exe)?|scp(?:\.exe)?|sftp(?:\.exe)?|Telnet|Test-NetConnection|Resolve-DnsName|nslookup|dig|System\.Net\.WebClient|System\.Net\.Http\.HttpClient)\b|DownloadString\s*\(|DownloadFile\s*\(/i;
+
+function commandOf(exec) {
+	const args = exec?.arguments;
+	if (args === null || typeof args !== "object") return "";
+	for (const key of ["command", "cmd", "script", "input"]) {
+		if (typeof args[key] === "string") return args[key];
+	}
+	return "";
+}
+
+function networkDenial(exec) {
+	const name = String(exec?.name ?? "");
+	if (NETWORK_TOOL.test(name)) {
+		return `cn-law-skills 拒绝联网工具「${name}」：本地法条语料是离线的，案件事实与问题原文不得发到外部服务。`
+			+ `请改用 law_search / law_lookup / law_option_check 在本地语料里检索；`
+			+ `如果语料确实没有依据，就按已有依据作答并标注 [待核验]。`;
+	}
+	if (SHELL_TOOL.test(name) && NETWORK_COMMAND.test(commandOf(exec))) {
+		return `cn-law-skills 拒绝这条联网命令：本地法条语料是离线的，案件事实与问题原文不得发到外部服务。`
+			+ `请改用 law_search / law_lookup / law_option_check 在本地语料里检索。`;
+	}
+	return undefined;
+}
 import { CORPUS_DB } from "./lib/corpus.js";
 import { LawyerWorkbenchService } from "./workbench/lib/workbench.js";
 import { registerTools as registerWorkbenchTools } from "./workbench/lib/tools.js";
@@ -202,6 +244,20 @@ export function apply(ctx) {
 
 	// 法条工具：Agent 直接调用
 	registerTools(ctx);
+
+	// [v20] the network guard, in the plugin's own scope: the corpus is
+	// offline on purpose and the facts must not leave the machine.
+	try {
+		const tools = ctx.get("tools");
+		if (tools && typeof tools.guard === "function") {
+			tools.guard((exec) => networkDenial(exec));
+			ctx.logger?.info?.("[cn-law-skills] the network guard is active (the corpus is offline)");
+		} else {
+			ctx.logger?.warn?.("[cn-law-skills] the network guard could not be registered");
+		}
+	} catch (error) {
+		ctx.logger?.warn?.(`[cn-law-skills] the network guard could not be registered: ${String(error)}`);
+	}
 
 	// 律师工作台：案件空间 + 团队 + 期限 + 工时
 	const service = new LawyerWorkbenchService(ctx);

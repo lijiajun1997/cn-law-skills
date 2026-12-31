@@ -98,6 +98,8 @@ the remaining scripts use only the Python standard library, no `pip install`.
 | To do this | Call |
 |---|---|
 | Search statutes by keywords | `law_search(query, limit?)` |
+| List a statute's chapters | `law_outline(doc)` |
+| Multiple choice: check each option against the corpus | `law_option_check(options)` |
 | Fetch an article by law name + number, check it is in force | `law_lookup(doc, article, asOf?)` |
 | Check citations in an analysis for defects | `law_verify(text, asOf?)` |
 | Pre-delivery check (placeholders / missing source tags / overreach / missing scope) | `law_review(text)` |
