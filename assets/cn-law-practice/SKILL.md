@@ -32,6 +32,8 @@ whenToUse: >
 | 写起诉状、答辩状、法律意见书、代理词 | **法律文书写作** | `skills/cn-law-drafting/SKILL.md` |
 | 算加班费、利息、补偿金、违约金、时效、量刑 | **实务计算与硬规则** | `skills/cn-law-calc/SKILL.md` |
 | 整理证据材料、编证据清单与证据目录、算举证缺口、写质证意见 | **证据整理与举证** | `skills/cn-law-evidence/SKILL.md` |
+| 刑事案件：会见、取保候审、非法证据排除、调查取证申请 | **刑事辩护文书（知识层）** | `references/criminal-defense-documents.md` |
+| 律所委托手续、授权委托书、风险代理边界 | **委托手续（知识层）** | `references/law-firm-engagement.md` |
 | 拿不准归哪类 / 需要通用纪律 | **共用基础** | `skills/cn-law-core/SKILL.md` |
 
 分流原则：**先定性，再加载**。不要一上来就把所有 reference 读进来。
@@ -169,6 +171,8 @@ L2.5 的 CSV 是**可直接被脚本读取**的结构化知识（审查检查项
 | `references/labor-calculation.md` | 甲 | 加班费三档公式、21.75 折算、**双倍工资逐月时效切分**、竞业补偿 |
 | `references/labor-arbitration-deadline.md` | 甲 | 仲裁时效持续侵害/中断/中止三规则 + 中断情形证据要求 |
 | `references/criminal-sentiments.md` | 甲 | 量刑情节 15 法定 + 18 酌定 + 9 从重 + 取证指引 |
+| `references/criminal-defense-documents.md` | 甲 | 刑事辩护文书骨架：会见笔录分阶段问题清单、取保候审 / 非法证据排除 / 调查令等申请类栏目、委托手续 |
+| `references/law-firm-engagement.md` | 甲 | 律所委托手续与法律服务合同：授权委托书要素、委托代理合同八段、风险代理边界、常年顾问要点 |
 | `references/contract-review-standards.md` | 甲 | 八维度审查表、SMART、三点一线、审查意见四法 |
 | `references/evidence-completeness-matrix.md` | 乙 | 要件→证据闭合检验树 + 缺证情形清单 |
 | `references/document-fill-slot-contract.md` | 甲 | 文书填充六态 slot 契约 + 逐字命中强约束 |
