@@ -1,5 +1,49 @@
 # Changelog
 
+## [1.7.0] — 2027-01-01
+
+### 合入四个开源项目的能力（Word 交付 + 脱敏 + 专利）
+
+按「离线、标准库、许可清楚、有测试」筛选，合入以下四项（详见 NOTICE.md 的第三方来源表）：
+
+**1. Word 原生批注（只加批注、不改正文）**
+- 新增 `scripts/docx_comments.py`：`add` 把 findings.json 写成 Word 原生批注，
+  `verify` 校验正文段落文本与哈希一致、每条批注三行结构文本与风险作者正确、
+  start/end/reference 各一、锚点精确匹配、comments.xml 与关系与 content-type 存在。
+- 纯标准库实现（zipfile + xml.etree），不依赖 lxml；**拒绝**合并/嵌套表格、页眉页脚、
+  域、修订容器、重叠锚点等不安全锚点。
+- 新 reference：`references/docx-comments.md`；`cn-law-contract` 第八节改为给出命令与入口
+  （原来写的是「本套件不提供 Word 批注生成器」）。
+
+**2. Word 模板执行与格式门禁**
+- 新增 `scripts/apply_docx_template.py`（按模板复制包结构，只替换 `{{KEY}}` 文本节点）、
+  `compare_docx_template_parity.py`（模板一致性门禁）、
+  `audit_docx_structure.py`（OpenXML 结构审计）、`audit_text.py`（中文标点/空字段审计）。
+- 新 reference：`references/docx-template.md`（模板执行 / 内容锁定 / 失败模式 /
+  与 `doc_format_checks.py`、`law_review` 的分工）。
+- `cn-law-drafting` 第四步接入。
+
+**3. 脱敏与还原**
+- 新增 `scripts/docx_redact.py`（`redact` / `restore` / `rules`）与
+  `data/redaction_rules.json`（13 类规则：邮箱、身份证、公司名、日期、金额、人名、
+  统一社会信用代码、组织机构代码、专利申请号、文件编号、电话、项目名、地址）。
+- **同一原文始终映射到同一占位符**，映射 JSON 可精确还原；支持 docx 与 txt/md。
+- 规则做了针对性修正：公司名支持括号（保留分隔符）、地址只替换值、金额加 ¥/￥与中文大写。
+- 新 reference：`references/redaction.md`（含必须的人工复核清单：映射文件绝不外发）。
+
+**4. 专利实务**
+- 新增场景技能 **`cn-law-patent`**：交底书、申请文件四件套、检索、解读、审查答复、
+  专利布局（保护型 1+N）、权利要求对照表的流程与分工；新 reference：
+  `references/patent-practice.md`。
+- 与既有能力衔接：条号走 `law_lookup` 核验；Word 走模板/批注/脱敏脚本；
+  **离线原则不变**——专利检索需联网，本插件不把技术材料发到外部。
+
+### 测试与文档
+- 新增 `tools/tests/test_practice_scripts.py`（16 项断言：批注 add/verify、模板填充与
+  一致性、脱敏/还原、文本审计、结构审计），并接入 CI；`lib/run-tests.mjs` 仍跑 4 套 JS 套件。
+- registry 由 10 个技能增至 11 个；practice 路由表与知识层表补入口；
+  README / README.zh / docs/DETAIL.md 补工具说明；NOTICE.md 增第三方来源表。
+
 ## [1.6.0] — 2026-12-31
 
 ### 新增知识层：刑事辩护文书骨架 + 律所委托手续（只取「结构」，不引入原模板正文）

@@ -42,6 +42,17 @@
 每个数据源的 robots 策略、获取方式与覆盖范围见
 `assets/cn-law-corpus/sources/registry.json`。
 
+## 第三方源码与方法（v1.7.0 新增）
+
+以下内容按各自许可使用，版权归原权利人；本包只做了移植（标准库实现）与文案适配。
+
+| 本包文件 | 来源 | 许可 | 说明 |
+|---|---|---|---|
+| `assets/cn-law-practice/scripts/docx_comments.py` | OpenLawKit（Copyright 2026 OpenLawKit contributors）的合同批注技能脚本 | Apache-2.0 | 改为标准库实现（zipfile + xml.etree）；批注作者名改为 cn-law-High/Medium/Low |
+| `assets/cn-law-practice/scripts/apply_docx_template.py`、`compare_docx_template_parity.py`、`audit_docx_structure.py`、`audit_text.py` | legal-document-format-skill（Copyright 2026 legal-document-format-skill contributors） | MIT | 原样移植，命令行与输出格式未改 |
+| `assets/cn-law-practice/data/redaction_rules.json`、`scripts/docx_redact.py` | legal-doc-redactor（Copyright 2026 PENG Yushi）的规则思路 | MIT | 规则集改写为纯文本 JSON；脚本改为标准库实现 |
+| `assets/cn-law-practice/references/patent-practice.md`、`skills/cn-law-patent/SKILL.md` | patent-disclosure-skill（Copyright 2026 handsomestWei）的方法整理 | MIT | 仅方法整理，未引入其工具与示例 |
+
 ## 本包不包含什么
 
 - 任何针对国家法律法规数据库的爬虫

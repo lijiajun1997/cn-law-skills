@@ -37,6 +37,7 @@ small — build the local database following the import paths in the
 | `cn-law-drafting` | Legal document drafting: six-state fill-in, formatting rules, pre-delivery check |
 | `cn-law-calc` | Deterministic calculation: interest, overtime, liquidated damages, limitation periods, deadline ledger |
 | `cn-law-evidence` | Evidence organization: document parsing and OCR, classification, element-to-evidence gap analysis, evidence lists / index / bundle, cross-examination notes |
+| `cn-law-patent` | Patent practice: disclosure drafting, application documents, search, reading, office-action drafts, portfolio layout, claim charts |
 | `cn-law-international` | Foreign-law resource index: official sources and usable projects by jurisdiction |
 
 **Workbench skills**: `lawyer-workbench` (workbench manual), `lawyer-assistant-mode`
@@ -109,11 +110,16 @@ the remaining scripts use only the Python standard library, no `pip install`.
 | Workbench: matters / records / team / bulk import | `lawbench_matter` / `lawbench_record` / `lawbench_team` / `lawbench_data` |
 | Workbench: verify an article and record it under the matter | `lawbench_verify(action, …)` |
 
-Only two cases need running a command yourself:
+Only a few cases need running a command yourself:
 
 ```bash
 # Court document formatting check (parameters must be checked against the court's template)
 python assets/cn-law-practice/scripts/doc_format_checks.py --mode docx draft.docx
+
+# Word comments / template execution / redaction (see cn-law-practice references)
+python assets/cn-law-practice/scripts/docx_comments.py add contract.docx findings.json -o contract_commented.docx
+python assets/cn-law-practice/scripts/apply_docx_template.py template.docx output.docx --replacements-json values.json
+python assets/cn-law-practice/scripts/docx_redact.py redact contract.docx -o contract_redacted.docx --map mapping.json
 
 # When the corpus database is missing (npm package ships without seed data)
 python assets/cn-law-corpus/scripts/cnlaw.py seed

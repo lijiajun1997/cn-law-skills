@@ -121,6 +121,14 @@ python scripts/doc_format_checks.py --mode markdown 出稿.md
 但会被 V7 当正文检查而失败；**V8 对紧邻标题的第一个当事人板块敏感**。
 详见 `references/litigation-doc-format.md` §7 / §13.2。
 
+**模板执行 / 结构门禁**（用户给了 `.docx` 模板时）→ 读 `references/docx-template.md`：
+`scripts/apply_docx_template.py`（`{{KEY}}` 填充）、
+`scripts/compare_docx_template_parity.py`（模板一致性）、
+`scripts/audit_docx_structure.py`（结构）、`scripts/audit_text.py`（标点）。
+
+**Word 批注**（只加批注不改正文）→ 读 `references/docx-comments.md`。
+**对外脱敏** → 读 `references/redaction.md`。
+
 ## 第五步：交付前检查
 
 ```

@@ -107,6 +107,17 @@
 python assets/cn-law-practice/scripts/doc_format_checks.py --mode docx|markdown 出稿.docx
 ```
 
+Word 交付相关的脚本（纯标准库，离线）：
+
+| 脚本 | 做什么 |
+|---|---|
+| `docx_comments.py` | 加 Word 原生批注（不改正文）+ 校验（正文哈希、锚点、markers） |
+| `apply_docx_template.py` | 按 `.docx` 模板填 `{{KEY}}`，保留模板的样式/页眉页脚/编号/分节 |
+| `compare_docx_template_parity.py` | 检查成稿与模板的 OpenXML 布局结构一致 |
+| `audit_docx_structure.py` | DOCX 结构审计（包部件、字体字号、标题、编号、页眉页脚） |
+| `audit_text.py` | 中文标点 / 空格 / 空字段轻量审计 |
+| `docx_redact.py` | 脱敏 / 还原（13 类规则，映射可还原） |
+
 ---
 
 ## 明确不覆盖

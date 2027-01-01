@@ -34,6 +34,7 @@ whenToUse: >
 | 整理证据材料、编证据清单与证据目录、算举证缺口、写质证意见 | **证据整理与举证** | `skills/cn-law-evidence/SKILL.md` |
 | 刑事案件：会见、取保候审、非法证据排除、调查取证申请 | **刑事辩护文书（知识层）** | `references/criminal-defense-documents.md` |
 | 律所委托手续、授权委托书、风险代理边界 | **委托手续（知识层）** | `references/law-firm-engagement.md` |
+| 专利：交底书、申请文件、检索、解读、审查答复、布局、对照表 | **专利实务** | `skills/cn-law-patent/SKILL.md` |
 | 拿不准归哪类 / 需要通用纪律 | **共用基础** | `skills/cn-law-core/SKILL.md` |
 
 分流原则：**先定性，再加载**。不要一上来就把所有 reference 读进来。
@@ -176,6 +177,10 @@ L2.5 的 CSV 是**可直接被脚本读取**的结构化知识（审查检查项
 | `references/contract-review-standards.md` | 甲 | 八维度审查表、SMART、三点一线、审查意见四法 |
 | `references/evidence-completeness-matrix.md` | 乙 | 要件→证据闭合检验树 + 缺证情形清单 |
 | `references/document-fill-slot-contract.md` | 甲 | 文书填充六态 slot 契约 + 逐字命中强约束 |
+| `references/docx-template.md` | 甲 | Word 模板执行（`{{KEY}}` 填充）、内容锁定、模板一致性门禁、结构与标点审计 |
+| `references/docx-comments.md` | 甲 | Word 原生批注交付：findings.json、加批注与校验（正文零改动）、不能批注的位置 |
+| `references/redaction.md` | 甲 | 对外提交前脱敏与还原：13 类规则、映射文件保管、人工复核清单 |
+| `references/patent-practice.md` | 甲 | 专利实务方法：交底、查新、申请文件、检索、解读、审查答复、布局、对照表 |
 
 ### 合同场景
 
@@ -250,14 +255,20 @@ law_calc(action="interest", principal=100000, rate=0.04,
          from="2026-01-01", to="2026-12-31")
 ```
 
-**只有两件事要自己跑脚本**：
+**只有这几件事要自己跑脚本**：
 
 ```bash
 # 1) 诉讼文书排版检查（按受理法院模板复核参数，没有做成工具）
 python scripts/doc_format_checks.py --mode docx 出稿.docx
 python scripts/doc_format_checks.py --mode markdown 出稿.md
 
-# 2) 需要脚本独有能力时（要件-证据-缺口比对、案件阶段台账模板等）
+# 2) Word 批注 / 模板执行 / 脱敏（各见 references/docx-comments.md、docx-template.md、redaction.md）
+python scripts/docx_comments.py add 合同.docx findings.json -o 合同_批注稿.docx
+python scripts/docx_comments.py verify 合同.docx 合同_批注稿.docx findings.json
+python scripts/apply_docx_template.py 模板.docx 成稿.docx --replacements-json 字段.json
+python scripts/docx_redact.py redact 合同.docx -o 合同_脱敏.docx --map 映射.json
+
+# 3) 需要脚本独有能力时（要件-证据-缺口比对、案件阶段台账模板等）
 python scripts/practice_tools.py --help
 ```
 

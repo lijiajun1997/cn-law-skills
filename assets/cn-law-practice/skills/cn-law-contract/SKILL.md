@@ -128,12 +128,16 @@ whenToUse: >
 
 ## 八、Word 修订与批注
 
-本套件不提供 Word 批注生成器（该能力需自备）。若已有批注稿，
-可用 `scripts/doc_format_checks.py` 做排版检查：
+把问题清单写成 Word 原生批注（**不改正文**）：
 
 ```bash
-python scripts/doc_format_checks.py 批注稿.docx
+python scripts/docx_comments.py add 合同.docx findings.json -o 合同_批注稿.docx
+python scripts/docx_comments.py verify 合同.docx 合同_批注稿.docx findings.json
 ```
+
+findings.json 字段、锚点规则、不能批注的位置 → 读 `references/docx-comments.md`。
+批注稿的排版检查仍用 `scripts/doc_format_checks.py --mode docx 批注稿.docx`。
+对外发送前需要脱敏 → 读 `references/redaction.md`（`scripts/docx_redact.py`）。
 
 ## 九、明确不做
 

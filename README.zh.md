@@ -30,6 +30,7 @@
 | `cn-law-drafting` | 法律文书写作：六态填充、排版规范、交付前检查 |
 | `cn-law-calc` | 实务计算与硬规则：利息、加班费、违约金、时效、期限台账 |
 | `cn-law-evidence` | 证据整理与举证：资料包解析与 OCR、证据定性与分类、要件-证据-缺口、证据清单/目录/证据册、质证意见、分层交付 |
+| `cn-law-patent` | 专利实务：交底书、申请文件四件套、检索、解读、审查答复、布局、对照表 |
 | `cn-law-international` | 域外法资源索引：各法域官方源与可用项目 |
 
 **工作台技能**：`lawyer-workbench`（工作台操作手册）、`lawyer-assistant-mode`（律师助手行为准则）、
@@ -97,11 +98,16 @@ dsh plugin install ./cn-law-skills
 | 工作台：项目 / 记录 / 团队 / 批量导入 | `lawbench_matter` / `lawbench_record` / `lawbench_team` / `lawbench_data` |
 | 工作台：法条核验并写入项目研究条目 | `lawbench_verify(action, …)` |
 
-只有两件事需要自己跑命令：
+只有这几件事需要自己跑命令：
 
 ```bash
 # 诉讼文书排版检查（要按受理法院模板复核参数，没做成工具）
 python assets/cn-law-practice/scripts/doc_format_checks.py --mode docx 出稿.docx
+
+# Word 批注 / 模板执行 / 脱敏（详见 cn-law-practice 的 references）
+python assets/cn-law-practice/scripts/docx_comments.py add 合同.docx findings.json -o 合同_批注稿.docx
+python assets/cn-law-practice/scripts/apply_docx_template.py 模板.docx 成稿.docx --replacements-json 字段.json
+python assets/cn-law-practice/scripts/docx_redact.py redact 合同.docx -o 合同_脱敏.docx --map 映射.json
 
 # 语料库还没建时（npm 安装的包不带 seed）
 python assets/cn-law-corpus/scripts/cnlaw.py seed

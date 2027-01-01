@@ -1,0 +1,193 @@
+{
+  "version": "1.0.0",
+  "description": "脱敏默认规则（正则 + 替换模板）。 为同类序号， 为类别。",
+  "rules": [
+    {
+      "id": "email",
+      "name": "联系邮箱",
+      "category": "email",
+      "priority": 10,
+      "enabled": true,
+      "useCaptureGroup": false,
+      "patterns": [
+        "[\\w\\-\\.]+@[\\w\\-]+(\\.[\\w\\-]+)+",
+        "邮箱\\s*[：:]?\\s*[\\w\\-\\.]+@[\\w\\-]+(\\.[\\w\\-]+)+"
+      ],
+      "replacement": "【邮箱${index}】",
+      "description": "识别联系邮箱（优先级最高，避免被其他规则误匹配）"
+    },
+    {
+      "id": "id_card",
+      "name": "身份证号",
+      "category": "id_card",
+      "priority": 10,
+      "enabled": true,
+      "useCaptureGroup": false,
+      "patterns": [
+        "[1-9]\\d{5}(18|19|20)\\d{2}(0[1-9]|1[0-2])(0[1-9]|[12]\\d|3[01])\\d{3}[0-9Xx]"
+      ],
+      "replacement": "【身份证号${index}】",
+      "description": "识别18位中国居民身份证号码"
+    },
+    {
+      "id": "company_name",
+      "name": "公司名称",
+      "category": "organization",
+      "priority": 10,
+      "enabled": true,
+      "useCaptureGroup": true,
+      "patterns": [
+        "(?:^|[\\s，。；：、（）()\\[\\]【】「」『』])([\\u4e00-\\u9fa5（）()·]{2,40}?(?:有限公司|股份有限公司|集团公司|控股公司))",
+        "(?:^|[\\s，。；：、（）()\\[\\]【】「」『』])([\\u4e00-\\u9fa5（）()·]{2,20}?(?:研究院|研究所|实验室|技术中心|大学|学院))"
+      ],
+      "replacement": "【公司${index}】",
+      "description": "识别公司名称（边界检查+排除描述性语句）"
+    },
+    {
+      "id": "date",
+      "name": "日期",
+      "category": "date",
+      "priority": 8,
+      "enabled": true,
+      "useCaptureGroup": false,
+      "patterns": [
+        "\\d{4}年\\d{1,2}月\\d{1,2}日",
+        "\\d{4}-\\d{1,2}-\\d{1,2}",
+        "\\d{4}/\\d{1,2}/\\d{1,2}",
+        "\\d{1,2}月\\d{1,2}日"
+      ],
+      "replacement": "【日期${index}】",
+      "description": "识别各种格式的日期"
+    },
+    {
+      "id": "price",
+      "name": "价格/金额",
+      "category": "price",
+      "priority": 9,
+      "enabled": true,
+      "useCaptureGroup": false,
+      "patterns": [
+        "人民币\\s*[零壹贰叁肆伍陆柒捌玖拾佰仟万亿]+元整?",
+        "[¥￥]\\s*\\d+(,\\d{3})*(\\.\\d+)?",
+        "人民币\\s*\\d+(,\\d{3})*(\\.\\d+)?[万千万元]",
+        "\\d+(,\\d{3})*(\\.\\d+)?\\s*元",
+        "RMB\\s*\\d+(,\\d{3})*(\\.\\d+)?"
+      ],
+      "replacement": "【金额${index}】",
+      "description": "识别价格和金额（支持元/千元/万元/RMB/$）"
+    },
+    {
+      "id": "person_name",
+      "name": "人名",
+      "category": "person_name",
+      "priority": 5,
+      "enabled": true,
+      "useCaptureGroup": true,
+      "patterns": [
+        "(?:甲方|乙方|丙方|丁方|戊方|己方|原告方|被告方|委托方|受托方|发包方|承包方|采购方|供应商|卖方|买方|出租方|承租方|转让方|受让方|投资方|被投资方|借款人|贷款人|保证人|抵押人|出质人|收款人|付款人|债务人|债权人|申请人|被申请人)\\s*[：:]\\s*([\\u4e00-\\u9fa5]{2,20})(?=\\s|$|[，。；：])"
+      ],
+      "replacement": "【人员${index}】",
+      "description": "识别合同当事人人名/公司名（只捕获名称部分，不包含前缀）"
+    },
+    {
+      "id": "credit_code",
+      "name": "统一社会信用代码",
+      "category": "credit_code",
+      "priority": 9,
+      "enabled": true,
+      "useCaptureGroup": true,
+      "patterns": [
+        "统一社会信用代码\\s*[：:]\\s*([0-9A-HJ-NPQRTUWXY]{15,18})",
+        "统一社会信用代码\\s*[：:]\\s*([0-9a-hj-npqrtuwxy]{15,18})"
+      ],
+      "replacement": "【代码-统一社会信用代码${index}】",
+      "description": "识别统一社会信用代码（支持大小写，15位旧格式和18位标准格式）"
+    },
+    {
+      "id": "org_code",
+      "name": "组织机构代码",
+      "category": "org_code",
+      "priority": 9,
+      "enabled": true,
+      "useCaptureGroup": true,
+      "patterns": [
+        "组织机构代码\\s*[：:]\\s*(\\d{8}-?[0-9X])"
+      ],
+      "replacement": "【代码-组织机构代码${index}】",
+      "description": "识别组织机构代码"
+    },
+    {
+      "id": "patent_code",
+      "name": "专利申请号",
+      "category": "patent_code",
+      "priority": 9,
+      "enabled": true,
+      "useCaptureGroup": true,
+      "patterns": [
+        "(?:专利|商标|著作权)申请号\\s*[：:]\\s*([A-Z0-9\\.]+)"
+      ],
+      "replacement": "【代码-专利申请号${index}】",
+      "description": "识别专利/商标/著作权申请号"
+    },
+    {
+      "id": "file_code",
+      "name": "文件编号",
+      "category": "file_code",
+      "priority": 7,
+      "enabled": true,
+      "useCaptureGroup": true,
+      "patterns": [
+        "合同编号\\s*[：:]\\s*([A-Z0-9\\-]+)",
+        "文件编号\\s*[：:]\\s*([A-Z0-9\\-]+)",
+        "文件号\\s*[：:]\\s*([A-Z0-9\\-]+)"
+      ],
+      "replacement": "【代码-文件编号${index}】",
+      "description": "识别合同编号、文件编号等"
+    },
+    {
+      "id": "phone",
+      "name": "联系电话",
+      "category": "phone",
+      "priority": 8,
+      "enabled": true,
+      "useCaptureGroup": true,
+      "patterns": [
+        "联系电话\\s*[：:]\\s*(1[3-9]\\d{9})",
+        "联系电话\\s*[：:]\\s*(0\\d{2,3}-?\\d{7,8})",
+        "联系电话\\s*[：:]\\s*\\((0\\d{2,3})\\)\\d{7,8}",
+        "电话\\s*[：:]\\s*(1[3-9]\\d{9})",
+        "电话\\s*[：:]\\s*(0\\d{2,3}-?\\d{7,8})",
+        "手机\\s*[：:]\\s*(1[3-9]\\d{9})"
+      ],
+      "replacement": "【电话${index}】",
+      "description": "识别联系电话（手机、座机、括号区号）"
+    },
+    {
+      "id": "project_name",
+      "name": "项目名称",
+      "category": "project_name",
+      "priority": 6,
+      "enabled": true,
+      "useCaptureGroup": false,
+      "patterns": [
+        "([\\u4e00-\\u9fa5]{2,10})(项目|工程|系统|平台|计划)",
+        "([\\u4e00-\\u9fa5]{2,10})(研发|建设|实施)项目"
+      ],
+      "replacement": "【项目${index}】",
+      "description": "识别项目名称"
+    },
+    {
+      "id": "address",
+      "name": "地址",
+      "category": "address",
+      "priority": 4,
+      "enabled": true,
+      "useCaptureGroup": true,
+      "patterns": [
+        "(?:地址|住所|住址|注册地址|办公地址|住所地)\\s*[：:]\\s*([^\\s，。；：]{2,60})"
+      ],
+      "replacement": "【地址${index}】",
+      "description": "识别地址信息（地址：XXX格式）"
+    }
+  ]
+}
