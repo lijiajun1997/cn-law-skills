@@ -57,6 +57,10 @@ law_calc(action="deadline", baseDate="2026-01-01", days=15, rule="工作日")
 ⚠ **分段计算**：LPR 随调整变动，跨调整日必须分段。
 ⚠ **不得静默取默认值**：无法确定 LPR 时报错，不填 0、不用"约"数。
 
+**复杂计息**（分段 / LPR 浮动 / 部分还本 / 排除期间 / 迟延履行加倍部分）：
+用 `references/interest-calculation.md` 里的脚本（`scripts/interest/scripts/calculate.py`）。
+口径、校验与输出文件以该文件为准；简单单利估算仍用 `law_calc(action="interest")`。
+
 ### 劳动争议计算
 
 查 `references/labor-calculation.md`：

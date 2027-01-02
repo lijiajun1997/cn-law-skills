@@ -117,6 +117,8 @@ Word 交付相关的脚本（纯标准库，离线）：
 | `audit_docx_structure.py` | DOCX 结构审计（包部件、字体字号、标题、编号、页眉页脚） |
 | `audit_text.py` | 中文标点 / 空格 / 空字段轻量审计 |
 | `docx_redact.py` | 脱敏 / 还原（13 类规则，映射可还原） |
+| `source_span/spans.py` | 字段值绑定源文件哈希 + 精确字符区间 + 引文（check/export） |
+| `interest/scripts/calculate.py` | 复杂利息：分段 / LPR / 还本 / 排除期间 / 加倍部分 + Word/Excel/HTML 导出 |
 
 ---
 

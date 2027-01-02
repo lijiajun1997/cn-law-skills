@@ -181,6 +181,8 @@ L2.5 的 CSV 是**可直接被脚本读取**的结构化知识（审查检查项
 | `references/docx-comments.md` | 甲 | Word 原生批注交付：findings.json、加批注与校验（正文零改动）、不能批注的位置 |
 | `references/redaction.md` | 甲 | 对外提交前脱敏与还原：13 类规则、映射文件保管、人工复核清单 |
 | `references/patent-practice.md` | 甲 | 专利实务方法：交底、查新、申请文件、检索、解读、审查答复、布局、对照表 |
+| `references/source-span-extraction.md` | 甲 | 来源区间抽取：字段值绑定源文件哈希 + 精确字符区间 + 引文；check 失败条件 |
+| `references/interest-calculation.md` | 甲 | 复杂利息计算：分段 / LPR 浮动与定点 / 还本 / 排除期间 / 迟延履行加倍部分 + 可交付导出 |
 
 ### 合同场景
 
@@ -267,6 +269,10 @@ python scripts/docx_comments.py add 合同.docx findings.json -o 合同_批注�
 python scripts/docx_comments.py verify 合同.docx 合同_批注稿.docx findings.json
 python scripts/apply_docx_template.py 模板.docx 成稿.docx --replacements-json 字段.json
 python scripts/docx_redact.py redact 合同.docx -o 合同_脱敏.docx --map 映射.json
+
+# 2.5) 来源区间抽取 / 复杂利息（各见 references/source-span-extraction.md、interest-calculation.md）
+python scripts/source_span/spans.py --help
+python scripts/interest/scripts/calculate.py --input plan.json --output-dir outputs/run-01
 
 # 3) 需要脚本独有能力时（要件-证据-缺口比对、案件阶段台账模板等）
 python scripts/practice_tools.py --help

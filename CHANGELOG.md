@@ -1,5 +1,32 @@
 # Changelog
 
+## [1.8.0] — 2027-01-02
+
+### 合入第二批开源能力（来源区间抽取 + 复杂利息计算）
+
+**1. 来源区间抽取（legal-extraction-skill，MIT）**
+- 新增 `scripts/source_span/spans.py`（+ `docx_text.py`）：每个抽取值绑定到源文件
+  哈希 + 精确字符区间 + 引文；`found` / `not-found` / `ambiguous` 三态；
+  `check` 会抓出源文件改动、区间不匹配、缺引文、归一化无备注、字段漏处理；
+  .docx 直读并保留 Word 编号，隐含文本/脚注等写入 `not_read` 告警。
+- 新 reference：`references/source-span-extraction.md`；`cn-law-evidence` 第一步与
+  `cn-law-drafting` 六态契约接入（`extracted` 字段的逐字命中闸门）。
+
+**2. 复杂利息计算（legal-interest-calculator-skill，MIT）**
+- 新增 `scripts/interest/`（calculate / calculator / exports / verify / update_lpr，
+  `data/lpr.json` 截至 2026-10-02，`examples/` 三份参数样例）：支持
+  固定/节点/LPR 三种利率、分段、还本冲本金、排除期间、首尾日口径、
+  迟延履行加倍部分（0.0175%/日）、舍入方式、Word/Excel/HTML 导出、
+  按日独立重算与产物校验。
+- 新 reference：`references/interest-calculation.md`；`cn-law-calc` 接入
+  （简单单利仍用 `law_calc action=interest`，复杂分段用脚本）。
+- 移植时仅修正测试的 Windows 编码（subprocess 读 UTF-8）。
+
+### 测试
+- `tools/tests/test_source_span.py`（11 项）、`tools/tests/test_interest_calc.py`（35 项），
+  均接入 CI；未改动被测代码的行为。
+- NOTICE.md 增两条第三方来源；registry 仍为 11 个技能。
+
 ## [1.7.0] — 2027-01-01
 
 ### 合入四个开源项目的能力（Word 交付 + 脱敏 + 专利）

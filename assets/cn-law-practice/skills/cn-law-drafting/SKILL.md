@@ -94,6 +94,9 @@ whenToUse: >
 
 **机器不写论证，人写论证。** 论证字段填了内容就是越界。
 
+> `extracted` 字段要经得起逐字复核时 → 用 `references/source-span-extraction.md`
+> （`scripts/source_span/spans.py`：源文件哈希 + 精确字符区间 + 引文；`check` 不过即为缺口）。
+
 详见 `references/document-fill-slot-contract.md`。
 
 ## 第四步：排版

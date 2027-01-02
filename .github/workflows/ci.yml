@@ -68,6 +68,12 @@ jobs:
       - name: 文书交付脚本自检（批注 / 模板 / 脱敏 / 结构审计）
         run: python tools/tests/test_practice_scripts.py
 
+      - name: 来源区间抽取自检
+        run: python tools/tests/test_source_span.py
+
+      - name: 利息计算自检
+        run: python tools/tests/test_interest_calc.py
+
       - name: 语料层自检（Node 与 Python 结果一致）
         run: |
           if [ -f assets/cn-law-corpus/data/corpus.db ]; then

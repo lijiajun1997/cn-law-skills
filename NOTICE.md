@@ -52,6 +52,8 @@
 | `assets/cn-law-practice/scripts/apply_docx_template.py`、`compare_docx_template_parity.py`、`audit_docx_structure.py`、`audit_text.py` | legal-document-format-skill（Copyright 2026 legal-document-format-skill contributors） | MIT | 原样移植，命令行与输出格式未改 |
 | `assets/cn-law-practice/data/redaction_rules.json`、`scripts/docx_redact.py` | legal-doc-redactor（Copyright 2026 PENG Yushi）的规则思路 | MIT | 规则集改写为纯文本 JSON；脚本改为标准库实现 |
 | `assets/cn-law-practice/references/patent-practice.md`、`skills/cn-law-patent/SKILL.md` | patent-disclosure-skill（Copyright 2026 handsomestWei）的方法整理 | MIT | 仅方法整理，未引入其工具与示例 |
+| `assets/cn-law-practice/scripts/source_span/spans.py`、`docx_text.py` | legal-extraction-skill（Copyright 2026 Kevan Wee and contributors） | MIT | 原样移植（标准库）；命令行与检查逻辑未改 |
+| `assets/cn-law-practice/scripts/interest/`（calculate / calculator / exports / verify / update_lpr + data/lpr.json + examples） | legal-interest-calculator-skill（Copyright 2026 kkaann7744） | MIT | 原样移植（标准库）；LPR 快照截至 2026-10-02 |
 
 ## 本包不包含什么
 
